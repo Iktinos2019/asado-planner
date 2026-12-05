@@ -1,0 +1,30 @@
+{
+ "name": "Asado Planner",
+ "short_name": "Asado",
+ "description": "Cantidades y costo de tu asado con precios de Montevideo",
+ "lang": "es-UY",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#1a0b07",
+ "theme_color": "#1a0b07",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -1,0 +1,1057 @@
+<!doctype html><html lang="es-UY"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#b3341c"><title>Asado Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: parrillero que sabe de números; cálido, directo, sin vueltas.
+   IDEA: la pizarra de la carnicería — precios grandes, cortes, total a la vista.
+   PICTURE: la cuenta en vivo (total, por persona, kg y litros) en una banda brasa arriba.
+   COLOUR and TYPE: brasa #b3341c dominante, chimichurri #2f6b3a de apoyo, carbón como tinta; Barlow Condensed + Barlow.
+   LAYOUT: una columna de 720px, banda de resultado a todo el ancho, tarjetas de entrada y footer fijo con el costo. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#16130f);--card:light-dark(#fff,#221d18);--ink:light-dark(#1d1a17,#f3ede5);--mute:light-dark(#6b645c,#b5aca1);--line:light-dark(#e7e1d8,#3a322a);--soft:light-dark(#f4efe8,#2b241e);--ember:#b3341c;--ember2:#d9562f;--herb:light-dark(#2f6b3a,#6fb27c);--gold:#e3a33a;--field:light-dark(#faf8f4,#1b1713)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big,.num{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif}
+h1{font-size:clamp(38px,7vw,52px);line-height:1.02;margin:0;font-weight:800;letter-spacing:-.5px}
+h2{font-size:26px;margin:0;font-weight:700;line-height:1.1}
+h3{font-size:19px;margin:20px 0 8px;font-weight:700}
+p{margin:8px 0}.muted{color:var(--mute);font-size:14px}small{color:var(--mute);font-size:13px}
+.hero{background:radial-gradient(120% 140% at 85% 0%,#d9562f 0%,#b3341c 45%,#7d2112 100%);color:#fff7f0;padding:28px max(5vw,16px) 30px}
+.hero .in{max-width:720px;margin:auto;display:grid;gap:22px}
+.hero p{color:#ffe1d2;margin:6px 0 0;font-size:17px}
+.board{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.total{background:#1d1a17;border:1px solid #ffffff26;color:#fff;border-radius:22px;padding:18px 20px;box-shadow:0 14px 30px #4a120640}
+.total small{color:#e9c9b9}.big{font-size:clamp(44px,10vw,64px);font-weight:800;line-height:1;display:block;margin:4px 0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.total .pp{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px}.total .pp b{font-family:"Barlow Condensed";font-size:26px;display:block;line-height:1.1;white-space:nowrap}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#ffffff1f;border:1px solid #ffffff2e;border-radius:18px;padding:12px 14px}.stat small{color:#ffd9c7}.stat b{display:block;font-family:"Barlow Condensed";font-size:30px;line-height:1.05;white-space:nowrap}
+main{max-width:720px;margin:auto;padding:8px 14px 130px}
+details,.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;margin:14px 0;padding:6px 18px;box-shadow:0 2px 10px #2a1a0f0d}
+.panel{padding:18px}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;min-height:60px;font-family:"Barlow Condensed";font-weight:700;font-size:24px}
+summary::-webkit-details-marker{display:none}
+summary .meta{margin-left:auto;font-family:Barlow;font-size:14px;font-weight:600;color:var(--mute)}
+summary:after{content:'';width:12px;height:12px;border-right:2.5px solid var(--ember);border-bottom:2.5px solid var(--ember);transform:rotate(45deg) translate(-3px,-3px);transition:transform .2s;flex-shrink:0}
+details[open]>summary:after{transform:rotate(-135deg) translate(-3px,-3px)}
+details[open]{padding-bottom:16px}
+summary:focus-visible,button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.line:last-child{border:0}
+button,select,input,.btn{font:inherit}
+button,.btn{cursor:pointer;border:1px solid var(--line);border-radius:14px;background:var(--soft);color:var(--ink);font-weight:700;min-height:46px;padding:10px 16px;transition:transform .08s,background .15s,box-shadow .15s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover,.btn:hover{background:light-dark(#ece5db,#352c24)}button:active,.btn:active{transform:scale(.97)}
+.primary{background:var(--ember);border-color:var(--ember);color:#fff;box-shadow:0 6px 16px #b3341c40}.primary:hover{background:#9c2c17}
+.ghost{background:transparent}
+.counter{display:flex;align-items:center;gap:4px;flex-shrink:0;background:var(--soft);border-radius:999px;padding:4px}
+.counter{justify-content:space-between}.counter button{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;font-size:22px;line-height:1;background:var(--card);border:1px solid var(--line)}
+.counter button.add{background:var(--ember);border-color:var(--ember);color:#fff}
+.presets{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 12px}.presets button{min-height:40px;padding:6px 14px;border-radius:999px;font-size:15px}
+.comp{display:flex;height:10px;border-radius:8px;overflow:hidden;background:var(--soft);gap:2px}.comp i{display:block;height:100%}
+.pg{margin-top:8px}.pgh{display:grid;grid-template-columns:minmax(0,1fr) 132px 132px;gap:10px;align-items:end;border-bottom:2px solid var(--ink);padding-bottom:4px}.pgh h3{margin:10px 0 0}.pgh span:nth-of-type(1){grid-column:2}.pgh span:nth-of-type(2){grid-column:3}.pgh span{text-align:center;font-size:13px;font-weight:700;color:var(--mute)}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 132px 132px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.prow.one{grid-template-columns:minmax(0,1fr) 132px}
+.prow b{display:block;font-size:18px;white-space:nowrap}.pgh h3{white-space:nowrap}.prow small{display:block;line-height:1.2}
+.counter .cnt{width:40px;min-height:36px;padding:0;border:0;background:transparent;text-align:center;font-weight:800;font-family:"Barlow Condensed";font-size:22px;-moz-appearance:textfield;color:var(--ink)}
+.counter .cnt::-webkit-inner-spin-button,.counter .cnt::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.counter .cnt.z{color:var(--mute);font-weight:600}
+.counter output{min-width:30px;text-align:center;font-weight:800;font-family:"Barlow Condensed";font-size:22px}
+button:disabled{opacity:.35;cursor:default}
+label.f{display:block;font-weight:600;margin:16px 0 8px}
+label.f span{float:right;font-family:"Barlow Condensed";font-size:20px;color:var(--ember);font-weight:700}
+select,input[type=number]{width:100%;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--field);color:var(--ink);font-size:16px;min-height:48px}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ember) 50%),linear-gradient(135deg,var(--ember) 50%,transparent 50%);background-position:calc(100% - 20px) 21px,calc(100% - 14px) 21px;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--soft);border-radius:14px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;min-height:42px;border-radius:11px;font-weight:600;color:var(--mute);padding:6px 8px}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 6px #0000001f;font-weight:700}
+.hide{display:none}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--ember) var(--p),var(--line) var(--p))}
+input[type=range]::-moz-range-track{height:8px;border-radius:8px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:8px;background:var(--ember)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:#fff;border:3px solid var(--ember);box-shadow:0 2px 8px #0000003a;transition:transform .12s}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--ember);box-shadow:0 2px 8px #0000003a}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:-2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;user-select:none;transition:all .15s}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip:before{content:'';width:16px;height:16px;border-radius:50%;border:2px solid var(--line);transition:all .15s;flex-shrink:0}
+.chip:has(input:checked){border-color:var(--herb);background:light-dark(#eaf3ec,#1f2e22);color:var(--herb)}
+.chip:has(input:checked):before{background:var(--herb) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/12px no-repeat;border-color:var(--herb)}
+.chip:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.metrics{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
+.metric{padding:14px;border-radius:16px;background:var(--soft)}.metric strong{display:block;font-family:"Barlow Condensed";font-size:30px;line-height:1.1;white-space:nowrap}
+.chart{display:flex;gap:18px;align-items:center;margin:14px 0}
+.donut{width:124px;height:124px;border-radius:50%;flex-shrink:0;display:grid;place-items:center}
+.hole{background:var(--card);border-radius:50%;width:78px;height:78px;display:grid;place-items:center;text-align:center;font-weight:800;font-family:"Barlow Condensed";font-size:19px}
+.legend{flex:1;font-size:14px}.legend div{display:flex;align-items:center;gap:8px;margin:7px 0}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0}.legend b{margin-left:auto;white-space:nowrap}
+.bar{height:10px;background:var(--soft);border-radius:8px;overflow:hidden;margin:5px 0 12px}.bar i{display:block;height:100%;border-radius:8px;transition:width .3s}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 104px 92px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}.item b{font-variant-numeric:tabular-nums}
+.store{margin-top:14px}.gotbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 0}.sm{min-height:34px!important;padding:4px 12px!important;font-size:13px!important}.wx{margin-top:14px}.wxrow{display:flex;gap:8px;flex-wrap:wrap}.wxrow input{flex:1;min-width:150px}.wxsky{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}.wxsky button{min-height:36px;padding:4px 12px;border-radius:999px;background:var(--soft,#f3ece4);border:1px solid var(--line);color:inherit;font-size:14px}.wxsky button.on{background:var(--herb,#2f6b3a);color:#fff;border-color:transparent}.wxOut{margin:10px 0 0;font-size:14px}.wxWarn{background:#fff3d6;border:1px solid #e3a33a;border-radius:10px;padding:8px 12px;font-size:14px;margin:10px 0}.wxWarn[hidden]{display:none}.hrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}.hrow small{display:block;color:var(--muted,#7a6a5d)}.hsel{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.hsel select{min-height:36px;padding:4px 8px;font-size:14px}.histAdj{margin-top:10px;font-size:14px}#histSave{margin:6px 0 4px}.store h3{display:flex;justify-content:space-between;align-items:baseline;margin:0;padding:8px 0 4px;border-bottom:2px solid var(--ember);font-family:"Barlow Condensed";font-size:20px;letter-spacing:.02em}.store h3 small{font-family:inherit;font-size:14px;color:var(--muted,#7a6a5d)}.gotc{width:22px;height:22px;flex:0 0 22px;margin:2px 8px 0 0;accent-color:var(--herb,#2f6b3a);cursor:pointer}.item.got .pn>span:not(.pic),.item.got .sub{text-decoration:line-through;opacity:.55}.item.got .pic{opacity:.45}
+.item .sub{text-align:right;font-weight:700;font-family:"Barlow Condensed";font-size:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.item.head{font-size:13px;color:var(--mute);font-weight:600;padding:4px 0}.item.head span:last-child{text-align:right}
+.price{position:relative}.price input{padding:9px 8px 9px 22px;min-height:42px;text-align:right;font-variant-numeric:tabular-nums}
+.price:before{content:'$';position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:14px}
+.price input.edited{border-color:var(--ember);background:light-dark(#fff4ef,#2d1d16)}
+.stack{display:flex;height:16px;border-radius:10px;overflow:hidden;margin:14px 0 8px;background:var(--soft)}.stack i{display:block;height:100%;transition:width .3s}
+.sum{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:14px 0 4px;border-top:2px solid var(--ink);margin-top:6px}
+.sum b{font-family:"Barlow Condensed";font-size:34px;white-space:nowrap}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.actions>*{flex:1 1 140px}
+.warn{color:light-dark(#9a4a1d,#f0a77c);font-size:14px}
+.sticky{position:fixed;bottom:0;left:0;right:0;background:light-dark(#1d1a17f2,#0d0b09f2);color:#fff;padding:10px 16px max(10px,env(safe-area-inset-bottom));backdrop-filter:blur(10px);z-index:5}
+.sticky .in{max-width:720px;margin:auto;display:flex;align-items:center;gap:14px}
+.sticky small{color:#d6c8bc;display:block;line-height:1.2}.sticky b{font-family:"Barlow Condensed";font-size:26px;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sticky .sep{width:1px;align-self:stretch;background:#ffffff30}.sticky button{margin-left:auto;flex-shrink:0}
+.tg{font-style:normal;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:4px;white-space:nowrap;vertical-align:1px}.tg.ok{background:light-dark(#e4f0e6,#1f3324);color:var(--herb)}.tg.es{background:var(--soft);color:var(--mute)}.tg.me{background:light-dark(#fde6dc,#3a2118);color:var(--ember)}
+.upd{background:light-dark(#eef5ef,#1b2a1e);border:1px solid light-dark(#cfe3d3,#2c4532);border-radius:16px;padding:12px 14px;font-size:14px;margin:10px 0 14px}.upd .srcs{color:var(--mute);margin-top:6px;font-size:13px}
+.flash{animation:fl .5s}@keyframes fl{0%{color:var(--gold)}100%{color:inherit}}
+.hero{background:#1a0f0c;padding-bottom:30px}
+.sceneWrap{margin:-28px calc(-1*max(5vw,16px)) 0;height:clamp(300px,46vw,540px);position:relative;overflow:hidden}
+.scene{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:50% 62%}
+.sceneWrap:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#140b14d9 0%,#140b1400 38%,#1a0f0c00 62%,#1a0f0c 100%)}
+.htitle{position:absolute;z-index:1;left:0;right:0;top:clamp(20px,4vw,48px);max-width:720px;margin:auto;padding:0 max(5vw,16px)}
+.htitle h1{text-shadow:0 2px 18px #0009}.htitle p{text-shadow:0 1px 10px #000c}
+.hero .board{margin-top:-90px;position:relative;z-index:1}
+.hero .in{max-width:1100px}.hero .board{max-width:720px;width:100%;margin-left:auto;margin-right:auto}
+.smoke path{animation:smk 6s ease-out infinite;transform-box:fill-box;transform-origin:bottom}
+@keyframes smk{0%{opacity:0;transform:translateY(16px) scaleY(.6)}25%{opacity:1}100%{opacity:0;transform:translateY(-34px) scaleY(1.15)}}
+.spk{animation:spk 3s ease-out infinite;opacity:0}@keyframes spk{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(-70px)}}
+body{background:var(--bg)}
+body::before{content:'';position:fixed;inset:-40px;z-index:-1;background:url(banner.webp) 50% 35%/cover;filter:blur(28px) saturate(1.2);opacity:.22}
+:root[data-theme=dark] body::before{opacity:.3}
+#costs{position:relative;overflow:hidden;padding-top:30px}#costs::before{content:'';position:absolute;left:0;right:0;top:0;height:12px;background:repeating-linear-gradient(90deg,#c8402a8c 0 8px,transparent 8px 16px),repeating-linear-gradient(0deg,#c8402a8c 0 6px,#fff4ea 6px 12px)}
+summary .ic{width:30px;height:30px;border-radius:10px;background:light-dark(#fbe6dc,#3a2118);display:grid;place-items:center;flex-shrink:0}summary .ic svg{width:18px;height:18px;stroke:var(--ember);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.panel h2{display:flex;align-items:center;gap:12px}
+.endnote{text-align:center;margin:26px 0 0;font-family:"Barlow Condensed";font-size:20px;color:var(--mute)}
+@media(max-width:600px){.pic{width:32px;height:32px;border-radius:10px}.pic svg{width:22px;height:22px}.pn{gap:8px}.hero .board{margin-top:-40px}.sceneWrap{height:340px}.scene{object-position:38% 70%}}
+.pn{display:flex;gap:10px;align-items:center}.pic{width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;flex-shrink:0}.pic svg{width:28px;height:28px}
+.chip .ci svg{width:22px;height:22px;display:block}.chip .ci{margin-left:-4px}
+.item:not(.head){animation:rise .45s both;animation-delay:var(--d,0ms)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+details,.panel{transition:box-shadow .25s,transform .25s}details:hover,.panel:hover{box-shadow:0 10px 26px #2a1a0f1f}
+.reveal{opacity:0;transform:translateY(22px)}.reveal.in{opacity:1;transform:none;transition:opacity .6s,transform .6s cubic-bezier(.2,.7,.2,1)}
+.counter button.add.bump{animation:bump .3s}@keyframes bump{50%{transform:scale(1.25)}}
+.counter .cnt.pop{animation:pop .3s}@keyframes pop{50%{transform:scale(1.35);color:var(--ember)}}
+button,.btn{position:relative;overflow:hidden}.rip{position:absolute;border-radius:50%;background:#ffffff80;transform:scale(0);animation:rip .5s ease-out;pointer-events:none}@keyframes rip{to{transform:scale(3);opacity:0}}
+.embers{position:absolute;inset:0;z-index:1;pointer-events:none}.embers i{position:absolute;bottom:-10px;width:5px;height:5px;border-radius:50%;background:#ffb347;box-shadow:0 0 8px 2px #ff7a2e;animation:emb linear infinite;opacity:0}
+@keyframes emb{0%{opacity:0;transform:translate(0,0)}10%{opacity:1}100%{opacity:0;transform:translate(var(--x),-420px)}}
+.sceneWrap .scene{animation:kb 24s ease-in-out infinite alternate}@keyframes kb{to{transform:scale(1.07) translate(-1%,-1%)}}
+.big{background:linear-gradient(90deg,#fff 40%,#ffd27a 50%,#fff 60%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}@keyframes shine{to{background-position:-250% 0}}
+.audio{position:absolute;z-index:2;top:14px;right:max(3vw,12px);display:flex;gap:8px}
+.musSrc{display:inline-block;margin-top:8px}.htitle .radioNote{font-size:12.5px;line-height:1.4;color:#fff;background:#000000a0;border-radius:10px;padding:6px 10px;margin-top:6px;max-width:420px;text-shadow:none}.radioNote[hidden]{display:none}.musSrc select{font:inherit;font-size:12px;min-height:0;height:auto;width:auto;box-shadow:none;color:#fff;background:#000000a0;border:1px solid #ffffff40;border-radius:999px;padding:5px 10px;max-width:230px;backdrop-filter:blur(6px)}.musSrc select option{color:#222;background:#fff}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.audio button{width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;background:#00000059;border:1px solid #ffffff40;color:#fff;backdrop-filter:blur(6px)}
+.audio button svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.audio button[aria-pressed=true]{background:var(--ember);border-color:var(--ember);box-shadow:0 0 0 4px #b3341c55}
+.audio button .x{display:none}.audio button[aria-pressed=false] .x{display:block}
+.eq{display:none;gap:2px;align-items:flex-end;height:14px;position:absolute;bottom:7px;left:50%;transform:translateX(-50%)}.eq i{width:3px;background:#fff;border-radius:2px;animation:eq .8s ease-in-out infinite}.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
+@keyframes eq{0%,100%{height:3px}50%{height:12px}}
+#mus[aria-pressed=true] .eq{display:flex}#mus[aria-pressed=true] .mnote{transform:translateY(-4px)}
+.toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);background:#1d1a17;color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;opacity:0;transition:all .3s;z-index:9;pointer-events:none;max-width:min(92vw,520px);width:max-content;text-align:center;line-height:1.35}.toast.on{opacity:1;transform:translate(-50%,0)}
+.capbox{border:1.5px dashed var(--line);border-radius:18px;padding:14px;margin:14px 0}
+.caph{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.caph b{font-family:"Barlow Condensed";font-size:21px}
+.capseg{flex:1 1 100%}.capseg button{white-space:nowrap}
+#capBody[hidden]{display:none}#capBody .price{display:block;max-width:220px}
+.cmeter{position:relative;height:14px;border-radius:10px;background:var(--soft);margin:14px 0 6px;overflow:hidden}.cmeter i{display:block;height:100%;border-radius:10px;background:var(--herb);transition:width .4s,background .3s}
+.cmeter.warn i{background:#e3a33a}.cmeter.over i{background:var(--ember);animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{opacity:.6}}
+.capmsg{font-weight:600;margin:4px 0 0}.capmsg.ok{color:var(--herb)}.capmsg.warn{color:light-dark(#9a5a10,#f0b860)}.capmsg.over{color:var(--ember)}
+.capBadge[hidden]{display:none}.capBadge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;margin:2px 0 4px}.capBadge.ok{background:#2f6b3a;color:#fff}.capBadge.warn{background:#e3a33a;color:#1d1a17}.capBadge.over{background:#d9562f;color:#fff}
+.sticky b.over{color:#ff9a7a}
+.cg{margin-top:6px}.cg h3{margin:14px 0 8px}.cgrid{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px}
+.fi{border:1.5px solid var(--line);border-radius:16px;background:var(--card);transition:border-color .2s,background .2s,transform .15s}.fi.on{border-color:var(--herb);background:light-dark(#f3f9f4,#1b281e)}
+.ft{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;border-radius:14px;padding:8px 10px;text-align:left;min-height:56px;font-weight:600}.ft:hover{background:transparent}
+.fi:not(.on) .pic{filter:grayscale(.85);opacity:.55}.fn{flex:1;min-width:0}.fn b{display:block;font-size:16px;line-height:1.2}.fn small{display:block;font-weight:500;line-height:1.2}
+.sw{width:42px;height:24px;border-radius:999px;background:var(--line);position:relative;flex-shrink:0;transition:background .2s}.sw:after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
+.fi.on .sw{background:var(--herb)}.fi.on .sw:after{transform:translateX(18px)}
+.hw{display:none;grid-template-columns:1fr 1fr;gap:4px;margin:0 10px 10px;padding:3px;background:var(--soft);border-radius:11px}.fi.on .hw{display:grid}
+.hw button{min-height:34px;padding:4px 8px;border:0;border-radius:9px;background:transparent;font-size:14px;font-weight:600;color:var(--mute)}.hw button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px #0002}
+.tg.hc{background:light-dark(#fff1d6,#3a2c12);color:light-dark(#8a5a10,#f0c060)}.tg.hc.comprado{background:light-dark(#e6eef8,#1c2633);color:light-dark(#2d5d8f,#8fb8e6)}
+.ingr{display:block;color:var(--mute);font-size:12.5px;line-height:1.35;margin-top:3px;font-weight:500}
+#menuPresets{margin-top:10px}
+@media(max-width:600px){.item:not(.head){grid-template-columns:minmax(0,1fr) auto;row-gap:8px}.item .pn{grid-column:1/-1}.item .price{max-width:150px;margin-left:50px}.item>small{margin-left:50px}.item.head{display:none}}
+.gform,.org{border:1.5px solid var(--line);border-radius:18px;padding:14px;margin:8px 0 14px}.gform h3,.org h3{margin-top:0}
+.gst{margin-top:12px}.gcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.gc{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}.gc input{min-height:44px}
+input[type=text],textarea,.timein{width:100%;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--field);color:var(--ink);font:inherit;font-size:16px}
+body.guest .org,body.guest #gAdd{display:none}body:not(.guest) #guestForm{opacity:.95}
+.gl{display:grid;gap:6px;margin:12px 0}.gr{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--soft)}.gr div{flex:1}.gr b{display:block}.gr small{display:block}
+.gs{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#2f6b3a;color:#fff;white-space:nowrap}.gr.tal .gs{background:#e3a33a;color:#1d1a17}.gr.no .gs{background:#8b8178}
+.del{min-height:36px;width:36px;padding:0;font-size:20px}
+.spec{margin-top:14px}.note{background:light-dark(#fff6e6,#33270f);border:1px solid light-dark(#f0d9a8,#5a4520);border-radius:12px;padding:10px 12px;font-size:14px}
+.tl{list-style:none;padding:0;margin:14px 0;position:relative}.tl:before{content:'';position:absolute;left:58px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl li{display:grid;grid-template-columns:50px minmax(0,1fr);gap:22px;padding:8px 0;position:relative}.tl li:before{content:'';position:absolute;left:53px;top:15px;width:12px;height:12px;border-radius:50%;background:var(--herb);border:2px solid var(--card)}
+.tl li.fire:before{background:#e3a33a}.tl li.meat:before{background:var(--ember)}.tl li.eat:before{background:var(--ink);width:14px;height:14px;left:52px}
+.tl .vis{font-size:15px}.tl time{font-family:"Barlow Condensed";font-size:20px;font-weight:700;text-align:right;white-space:nowrap}.tl b{display:block}.tl small{display:block;line-height:1.35}
+.pmrow{display:flex;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap}.pmrow .seg{flex:1 1 240px}
+.tg.tacc{background:light-dark(#fde8c8,#3d2a10);color:light-dark(#9a5a10,#f0b860)}.alt{display:block;color:var(--herb);font-size:12.5px;font-weight:600;margin-top:2px}
+.addp{display:flex;gap:8px;margin:10px 0}.addp input{flex:1}.pchip{display:inline-flex;align-items:center;gap:6px;padding:6px 6px 6px 14px;border-radius:999px;background:var(--soft);font-weight:600;min-height:40px}.pchip button{min-height:30px;width:30px;padding:0;border-radius:50%}.pchip small{padding-right:8px}
+.asg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.asg select{max-width:170px;min-height:42px;padding:8px 30px 8px 10px}
+.settle .paid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:8px 0}.paid div{background:var(--soft);border-radius:12px;padding:8px 12px}.paid span{display:block;font-size:13px;color:var(--mute)}.paid b{font-family:"Barlow Condensed";font-size:22px}
+.tr{list-style:none;padding:0;margin:10px 0}.tr li{padding:10px 12px;border-radius:12px;background:light-dark(#eef5ef,#1b2a1e);margin:6px 0}.okmsg{color:var(--herb);font-weight:700}
+body.m-normal .adv{display:none!important}body:not(.m-normal) .nrm{display:none!important}
+.mode{display:inline-grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:14px;padding:4px;border-radius:999px;background:#00000066;border:1px solid #ffffff38;backdrop-filter:blur(8px)}
+.mode button{min-height:40px;padding:6px 20px;border:0;border-radius:999px;background:transparent;color:#ffe9dc;font-weight:700}.mode button:hover{background:#ffffff1a}
+.mode button.on{background:#fff;color:#1d1a17;box-shadow:0 2px 10px #0005}
+.modeHint{font-size:14px!important;margin-top:6px!important;color:#ffd9c7!important}
+#menuPresets button.cur{background:var(--herb);border-color:var(--herb);color:#fff}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:600px){.board{grid-template-columns:minmax(0,1fr)}.grid.st{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:minmax(0,1fr) 92px 78px;gap:8px}.sticky .hidem{display:none}}
+@media(max-width:380px){.pgh,.prow{grid-template-columns:minmax(0,1fr) 116px 116px;gap:6px}.pgh h3{grid-column:1/-1}.prow.one{grid-template-columns:minmax(0,1fr) 118px}.counter button{width:36px;height:36px;min-height:36px}.counter .cnt{width:34px}.chart{gap:10px}.donut{width:96px;height:96px}.hole{width:62px;height:62px;font-size:16px}.metric strong{font-size:25px}.sticky b{font-size:22px}.sticky button{padding:8px 12px}.item{grid-template-columns:minmax(0,1fr) 84px 70px}}
+.modeHint,.htitle p{text-shadow:0 1px 4px rgba(0,0,0,.85)}
+
+/* Colores por modo: Normal verde parra, Avanzado brasa */
+body{--mc:#2f6b3a;--mc2:#4d9a5a;--mtint:light-dark(#cfe5c6,#16231a);--mic:light-dark(#dcefd8,#1f3524);transition:background-color .4s}
+body:not(.m-normal){--mc:#b3341c;--mc2:#e07a2e;--mtint:light-dark(#f7d2b6,#2a1710);--mic:light-dark(#fbdcc9,#3a2118)}
+body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,transparent 0,var(--mtint) 520px);opacity:1;transition:background .4s}
+body.m-normal{background:light-dark(#e3efdc,#101a12)}body:not(.m-normal){background:light-dark(#f6e2d0,#1a100b)}
+body.m-normal .hero{background:linear-gradient(180deg,#14261a,#0f1d13)!important}body:not(.m-normal) .hero{background:linear-gradient(180deg,#2a130c,#1a0b07)!important}
+body.m-normal .sceneWrap::after,body.m-normal .hero .board .panel{}
+body.m-normal .add,body.m-normal .primary,body.m-normal .sticky .btn,body.m-normal #presetGo{background:var(--mc);border-color:var(--mc)}
+body.m-normal .board>*{background:#0f1f14cc!important;border-color:#2f6b3a88!important}body:not(.m-normal) .board>*{background:#2a130ccc!important;border-color:#b3341c66!important}
+details,.panel{border-top:4px solid var(--mc)!important;transition:border-color .4s,box-shadow .25s,transform .25s}
+summary .ic{background:var(--mic)!important;transition:background .4s}summary .ic svg{stroke:var(--mc)}
+.mode button.on{color:#fff!important;background:linear-gradient(135deg,var(--mc),var(--mc2))!important;box-shadow:0 2px 12px #0006}
+.mode{border-color:color-mix(in srgb,var(--mc2) 60%,#fff 0%)!important}
+.mbadge{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:linear-gradient(135deg,var(--mc),var(--mc2));vertical-align:middle}
+#themeBtn .sun{display:none}html.dk #themeBtn .sun{display:block}html.dk #themeBtn .moon{display:none}
+html.dk .pic{background:#f1e6d2;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}html.dk .item .pic{width:44px;height:44px}html.dk .item .pic svg{width:32px;height:32px}.hcart{display:inline-block;margin-right:10px;font-weight:600;color:var(--mc,#2f6b3a)}.gotHint{font-size:.85rem;opacity:.8;margin:4px 0 8px}.helpBtn{display:inline-flex;align-items:center;gap:4px;margin:14px 0 0 8px;vertical-align:top;min-height:44px;padding:0 16px;border-radius:999px;background:#00000066;border:1px solid #ffffff38;color:#fff;font-weight:700;backdrop-filter:blur(8px)}
+#helpDlg{width:min(640px,94vw);max-height:88vh;padding:0;border:0;border-radius:18px;background:var(--card,Canvas);color:inherit;box-shadow:0 20px 60px #0008}#helpDlg::backdrop{background:#000a}#helpDlg .hd{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;background:inherit;border-bottom:1px solid #8884}#helpDlg h2{margin:0;font-size:1.3rem}#helpDlg .hx{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%}#helpDlg .hb{padding:8px 20px 20px;overflow:auto;max-height:calc(88vh - 76px)}#helpDlg h3{margin:18px 0 6px;font-size:1.05rem}#helpDlg p,#helpDlg li{line-height:1.5;margin:6px 0}#helpDlg ul{padding-left:20px}.fh{font-size:13px;line-height:1.4;opacity:.75;margin:4px 0 10px}.pl{display:flex;align-items:center;gap:10px}.pl>span{display:flex;flex-direction:column}.pi{font-style:normal;font-size:24px;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:var(--soft);flex-shrink:0}html.dk .pi{background:#f1e6d2}.pe{font-style:normal;display:block;font-size:20px;line-height:1.1;text-align:center}.pgh>span{text-align:center}@media(max-width:480px){.prow:not(.one) .pl{flex-direction:column;align-items:flex-start;gap:3px}.prow:not(.one) .pi{width:30px;height:30px;font-size:18px;border-radius:9px}.prow:not(.one) .pl b{font-size:16px}.pgh h3{font-size:15px}}.pi{overflow:hidden;background:none!important}.pimg{width:100%;height:100%;object-fit:cover;display:block}.peimg{width:30px;height:30px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 2px;box-shadow:0 0 0 2px #ffffff30}.pi{width:46px;height:46px;border-radius:50%}@media(max-width:480px){.prow:not(.one) .pi{width:38px;height:38px;border-radius:50%}}body.nlb .sticky{padding-bottom:calc(max(10px,env(safe-area-inset-bottom)) + 66px)}body.nlb{padding-bottom:150px!important}body.nlb .toast{bottom:158px}.hctl{position:absolute;z-index:2;left:0;right:0;bottom:56px;max-width:720px;margin:auto;padding:0 max(5vw,16px);display:flex;flex-direction:column;gap:8px}
+.hctl .hcr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hctl .mode{margin-top:0}.hctl .helpBtn{margin:0}.hctl .modeHint{margin:0!important;font-size:13px!important}
+.hctl .musSrc{margin-top:0;flex:1 1 auto;min-width:0}.hctl .musSrc select{max-width:100%;padding:8px 12px;font-size:13px}
+.hctl .audio{position:static;display:flex;gap:6px;margin-left:auto}
+.hctl .audio button{width:40px;height:40px;min-height:40px}.hctl .audio button svg{width:19px;height:19px}
+.hctl .radioNote{margin:0}
+.htitle p{font-size:15px!important;max-width:520px}
+.sceneWrap{height:clamp(400px,50vw,560px)!important}
+.ttl span{display:inline-block}
+.ttl i{font-style:normal;display:inline-block;background:linear-gradient(100deg,#fff 0%,#fff 38%,#ffd07a 46%,#ff8a3c 50%,#ffd07a 54%,#fff 62%,#fff 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ttlIn .7s cubic-bezier(.2,.8,.2,1.2) both,ttlShine 5s linear 1.2s infinite;animation-delay:calc(var(--i)*55ms),calc(1.2s + var(--i)*40ms)}
+.ttl{filter:drop-shadow(0 2px 10px #000a) drop-shadow(0 0 18px #ff6a2a55);animation:ttlGlow 3.2s ease-in-out 1s infinite}
+@keyframes ttlIn{from{opacity:0;transform:translateY(-22px) rotate(-8deg) scale(.7)}to{opacity:1;transform:none}}
+@keyframes ttlShine{0%{background-position:100% 0}35%,100%{background-position:0 0}}
+@keyframes ttlGlow{0%,100%{filter:drop-shadow(0 2px 10px #000a) drop-shadow(0 0 14px #ff6a2a44)}50%{filter:drop-shadow(0 2px 10px #000a) drop-shadow(0 0 26px #ff7a2a99)}}
+@media (prefers-reduced-motion:reduce){.ttl,.ttl i{animation:none!important}.ttl i{color:#fff;background:none}}
+@media(min-width:700px){.hctl{bottom:104px}}@media(max-width:480px){.hctl .musSrc{flex-basis:100%;order:2}.hctl .audio{margin-left:0;order:1}}.installBtn{display:inline-flex;margin:10px 8px 0 0;min-height:38px;padding:6px 16px;border-radius:999px;border:0;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--mc),var(--mc2));box-shadow:0 2px 10px #0006}.installBtn[hidden],.iosHint[hidden]{display:none}.htitle .iosHint{font-size:13px;color:#fff;background:#000000a0;border-radius:10px;padding:6px 10px;max-width:420px}
+</style><script>try{var t=localStorage.getItem('asadoTheme');if(t)document.documentElement.style.colorScheme=t}catch(e){}</script><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1a0b07"><link rel="icon" href="icons/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Asado Planner"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Calculá las cantidades y el costo de tu asado con precios de Montevideo."></head><body>
+<section class="hero"><div class="in"><div class="sceneWrap"><img class="scene" src="banner.webp" alt="Amigos de mediana edad brindando en una mesa larga bajo la parra, mientras uno da vuelta el asado en el parrillero" width="1400" height="933"><div class="embers" id="embers"></div><div class="htitle"><h1 class="ttl" aria-label="Asado Planner"><span aria-hidden="true"><i style="--i:0">A</i><i style="--i:1">s</i><i style="--i:2">a</i><i style="--i:3">d</i><i style="--i:4">o</i><i style="--i:5">&nbsp;</i><i style="--i:6">P</i><i style="--i:7">l</i><i style="--i:8">a</i><i style="--i:9">n</i><i style="--i:10">n</i><i style="--i:11">e</i><i style="--i:12">r</i></span></h1><p>Las cantidades justas y lo que te va a salir, mientras lo armás.</p></div><div class="hctl"><p class="modeHint" id="modeHint"></p><button type="button" id="installBtn" class="installBtn" hidden>📲 Instalar app</button><p class="iosHint" id="iosHint" hidden>Para instalarla en iPhone: tocá Compartir y después “Agregar a pantalla de inicio”.</p><div class="hcr"><div class="mode" id="modeSw" role="group" aria-label="Modo"><button type="button" data-mode="normal">Normal</button><button type="button" data-mode="avanzado">Avanzado</button></div><button type="button" id="helpBtn" class="helpBtn" aria-haspopup="dialog">❓ Ayuda</button></div><div class="hcr"><label class="musSrc" title="Qué suena"><span class="sr">Qué música suena</span><select id="musSrc"><option value="r3">🎸 Liberty Rock · rock</option><option value="r4">💃 Boliche Radio · cumbia y reggaetón</option><option value="r2">📻 Aire FM 100.3 · cumbia y movida</option><option value="r5">🎤 Radio Disney · pop</option><option value="r6">🪕 Clarín 580 · tango y folclore</option><option value="r1">🎧 Dance Wave! · electrónica</option></select></label><div class="audio"><button type="button" id="themeBtn" aria-label="Modo oscuro" title="Modo oscuro"><svg viewBox="0 0 24 24" class="moon"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button type="button" id="mus" aria-pressed="false" aria-label="Música de fondo" title="Música de fondo"><svg viewBox="0 0 24 24" class="mnote"><path d="M9 18V5l11-2v13" stroke-width="2.2"/><path d="M9 9l11-2" stroke-width="2.2"/><ellipse cx="6" cy="18" rx="3.2" ry="2.6" fill="#fff" stroke="none"/><ellipse cx="17" cy="16" rx="3.2" ry="2.6" fill="#fff" stroke="none"/></svg><span class="eq"><i></i><i></i><i></i></span></button><button type="button" id="sfx" aria-pressed="true" aria-label="Sonidos de botones" title="Sonidos de botones"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="x" d="M22 9l-6 6m0-6l6 6"/></svg></button></div></div><p class="radioNote" id="radioNote" hidden>📻 Las radios suenan en la app instalada (iktinos2019.github.io/asado-planner) o en el archivo descargado. Dentro de Claude no se permite audio de afuera.</p></div></div>
+<div class="board"><div class="total"><small>Costo estimado con precios de Montevideo · <span id="hUpd"></span></small><span class="big" id="hTotal">$ 0</span><div class="capBadge" id="capBadge" hidden></div><div class="pp"><div><small>Por invitado</small><b id="hPer">$ 0</b></div><div><small id="hSplitL">Por adulto que paga</small><b id="hSplit">$ 0</b></div></div></div>
+<div class="stats"><div class="stat"><small>Invitados</small><b id="sN">0</b></div><div class="stat"><small>Equiv. de comida</small><b id="sEq">0</b></div><div class="stat"><small>Compra de comida</small><b id="sKg">0 kg</b></div><div class="stat"><small>Bebidas</small><b id="sL">0 L</b></div></div></div></div></section>
+<main>
+<details id="rsvpSec" class="adv"><summary><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M16 11l2 2 4-4"/></svg></span>Confirmaciones <span class="meta" id="rsvpMeta"></span></summary>
+<div class="gform" id="guestForm"><h3>¿Venís al asado?</h3><p class="muted">Completá esto y mandale tu confirmación por WhatsApp al que organiza.</p>
+<label class="f" for="gName">Tu nombre</label><input type="text" id="gName" maxlength="40" autocomplete="name" placeholder="Ej.: Martina">
+<div class="seg gst" id="gSt"><button type="button" data-v="si" class="on">Voy</button><button type="button" data-v="tal">Tal vez</button><button type="button" data-v="no">No puedo</button></div>
+<p class="muted" style="margin-top:12px">¿Cuántos van, contándote a vos?</p><div class="gcs"><label class="gc"><span>Hombres</span><input type="number" id="gh" min="0" max="30" value="1" inputmode="numeric"></label><label class="gc"><span>Mujeres</span><input type="number" id="gm" min="0" max="30" value="0" inputmode="numeric"></label><label class="gc"><span>Adolescentes</span><input type="number" id="ga" min="0" max="30" value="0" inputmode="numeric"></label><label class="gc"><span>Niños 3 a 11</span><input type="number" id="gk" min="0" max="30" value="0" inputmode="numeric"></label><label class="gc"><span>Bebés 0 a 2</span><input type="number" id="gb" min="0" max="30" value="0" inputmode="numeric"></label><label class="gc"><span>Vegetarianos</span><input type="number" id="gv" min="0" max="30" value="0" inputmode="numeric"></label><label class="gc"><span>Celíacos</span><input type="number" id="gcel" min="0" max="30" value="0" inputmode="numeric"></label></div>
+<label class="f" for="gTrae">¿Llevás algo?</label><input type="text" id="gTrae" maxlength="80" placeholder="Ej.: el vino, una ensalada">
+<div class="actions"><a class="btn primary" id="gSend" href="#" target="_blank" rel="noopener">Confirmar por WhatsApp</a><button type="button" id="gCopy">Copiar confirmación</button><button type="button" id="gAdd" class="ghost org">Agregar a mi lista</button></div></div>
+<div class="org" id="orgBox"><h3>Para el que organiza</h3><p class="muted">Mandá la invitación. Cada invitado abre el link, completa el formulario y te manda su confirmación por WhatsApp. Pegala acá abajo y la lista se arma sola. Para que puedan abrir el link, compartí esta página desde el botón Compartir de Claude.</p>
+<div class="actions"><a class="btn" id="invWa" href="#" target="_blank" rel="noopener">Invitar por WhatsApp</a><button type="button" id="invCopy">Copiar invitación</button></div>
+<label class="f" for="paste">Pegá las confirmaciones que te lleguen</label><textarea id="paste" rows="3" placeholder="Pegá uno o varios mensajes de WhatsApp"></textarea><div class="actions"><button type="button" class="primary" id="pasteBtn">Agregar confirmaciones</button></div>
+<div id="glist"></div><p class="muted" id="glistSum"></p>
+<label class="chip"><input type="checkbox" id="useList">Calcular las cantidades con los confirmados</label></div></details>
+<details open><summary><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M17 11a3 3 0 1 0 0-6M22 21v-1a5 5 0 0 0-4-4.9"/></svg></span>Quiénes vienen <span class="meta" id="guestLabel"></span></summary>
+<div class="presets"><span class="muted">Arrancá rápido (hombres 18–39 años):</span><button type="button" data-p="h4">4 hombres</button><button type="button" data-p="h8">8 hombres</button><button type="button" data-p="h12">12 hombres</button><button type="button" data-p="vaciar" class="ghost">Vaciar</button></div>
+<div class="comp" id="comp"></div><p class="muted" id="compTxt"></p>
+<div id="people"></div><div class="spec adv"><h3>Menús especiales</h3>
+<div class="prow one"><div><b>Vegetarianos</b><small>sin carne; se suman vegetales y provoleta</small></div><div class="counter"><button type="button" aria-label="Quitar vegetariano" data-s="veg" data-d="-1" id="mveg">−</button><input class="cnt" id="sveg" data-s="veg" type="number" min="0" max="99" inputmode="numeric" aria-label="Vegetarianos" value="0"><button type="button" class="add" aria-label="Agregar vegetariano" data-s="veg" data-d="1">+</button></div></div>
+<div class="prow one"><div><b>Celíacos</b><small>pan sin TACC y cuidados en la parrilla</small></div><div class="counter"><button type="button" aria-label="Quitar celíaco" data-s="cel" data-d="-1" id="mcel">−</button><input class="cnt" id="scel" data-s="cel" type="number" min="0" max="99" inputmode="numeric" aria-label="Celíacos" value="0"><button type="button" class="add" aria-label="Agregar celíaco" data-s="cel" data-d="1">+</button></div></div>
+<label class="chip" style="margin-top:10px"><input type="checkbox" id="kidsMenu">Menú infantil: hamburguesas para los niños de 3 a 11</label>
+<p class="note" id="specNote" hidden></p><p class="muted" id="listNote" hidden>Las cantidades salen de la lista de confirmados. Apagalo en Confirmaciones para cargarlas a mano.</p></div><p class="muted">Tocá el número para escribir la cantidad directamente. Factores orientativos; ajustá el apetito según tu grupo. Los menores de 3 años requieren un menú individual.</p></details>
+<details open class="adv"><summary><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4 3 7 7 7z"/></svg></span>El encuentro</summary>
+<label class="f">Apetito general</label><select id="app" class="hide"><option value=".8">Ligero</option><option value="1" selected>Normal</option><option value="1.2">Abundante</option></select><div class="seg" data-for="app"></div><p class="fh">Cuánto comen tus invitados. Ligero baja las cantidades un 20%; Abundante las sube un 20%.</p>
+<div class="grid st"><div><label class="f">Duración (horas)</label><select id="hours" class="hide"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>8</option></select><div class="seg" data-for="hours"></div><p class="fh">Más horas, más bebida.</p></div>
+<div><label class="f">Temperatura</label><select id="heat" class="hide"><option value=".85">Fresco</option><option value="1" selected>Templado</option><option value="1.25">Caluroso</option></select><div class="seg" data-for="heat"></div><p class="fh">Con calor se toma más y se suma hielo.</p></div></div>
+<div class="wx"><label class="f" for="wxDate">Clima del día del asado</label><div class="wxrow"><input type="date" id="wxDate"><button type="button" id="wxGo" class="ghost">Ver pronóstico</button></div>
+<div class="wxsky" role="group" aria-label="Cielo"><span class="muted">Cielo:</span><button type="button" data-sky="sol">☀️ Despejado</button><button type="button" data-sky="nub">⛅ Nublado</button><button type="button" data-sky="llu">🌧️ Lluvia</button></div>
+<p class="wxOut" id="wxOut" aria-live="polite"></p></div>
+<label class="f" for="margin">Reserva <span id="marginLabel"></span></label><input id="margin" type="range" min="0" max="20" step="5" value="5"><div class="ticks"><span>0%</span><span>10%</span><span>20%</span></div><p class="fh">Un extra de comida y bebidas sin alcohol por si viene alguien más o comen de más. Con 0% se compra lo justo; con 10% sobra un poco.</p>
+</details>
+<details open id="foodSec"><summary><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4 3 7 7 7z"/></svg></span>Qué se come <span class="meta" id="foodLabel"></span></summary>
+<p class="muted nrm">Elegí un menú y listo. En modo Avanzado podés elegir producto por producto y si lo hacen ustedes o lo compran.</p><p class="muted adv">Armá tu parrillada como en Uruguay. Prendé lo que va a la parrilla y a la mesa; en lo que se puede preparar, elegí si lo hacen ustedes o lo compran hecho. Las cantidades se reparten solas según lo que elijas.</p>
+<div class="presets" id="menuPresets"><span class="muted">Menús:</span><button type="button" data-m="clasico">Asado clásico</button><button type="button" data-m="completa">Parrillada completa</button><button type="button" data-m="economico">Económico</button><button type="button" data-h="casero" class="ghost adv">Todo casero</button><button type="button" data-h="comprado" class="ghost adv">Todo comprado</button></div>
+<div id="catalog" class="adv"></div></details>
+<details id="fireSec" class="adv"><summary><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></span>Cronograma del fuego <span class="meta" id="fireMeta"></span></summary>
+<label class="f" for="eatAt">¿A qué hora comen?</label><input type="time" id="eatAt" value="13:30" class="timein">
+<ol class="tl" id="timeline"></ol><p class="muted">Tiempos orientativos a fuego medio y con brasa pareja. Ajustá según el grosor de los cortes y tu parrilla.</p></details>
+<details id="histSec" class="adv"><summary><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></span>Historial de asados <span class="meta" id="histMeta"></span></summary>
+<p class="muted">Guardá cada asado y después contá si sobró o faltó. Con eso la app ajusta las cantidades de la próxima vez.</p>
+<button type="button" id="histSave" class="primary">Guardar este asado</button>
+<div id="histList"></div><p class="histAdj" id="histAdj"></p></details>
+<details class="adv"><summary><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h10l-1 8a4 4 0 0 1-8 0zM12 15v6M8 21h8"/></svg></span>Bebidas</summary><p class="muted">Elegí una bebida alcohólica principal por adulto. Las cantidades son de compra, no metas de consumo.</p>
+<div class="grid"><div><label class="f" for="bn">Adultos · cerveza</label><input id="bn" type="number" min="0" step="1" value="3" inputmode="numeric"></div><div><label class="f" for="be">ml por consumidor</label><input id="be" type="number" min="0" step="50" value="660" inputmode="numeric"></div><div><label class="f" for="vn">Adultos · vino</label><input id="vn" type="number" min="0" step="1" value="1" inputmode="numeric"></div><div><label class="f" for="ve">ml por consumidor</label><input id="ve" type="number" min="0" step="50" value="250" inputmode="numeric"></div></div>
+<p id="drinkNote" class="warn"></p>
+<label class="f" for="water">Agua dentro de bebidas sin alcohol <span id="waterLabel"></span></label><input type="range" id="water" min="30" max="100" step="5" value="60"><div class="ticks"><span>30%</span><span>100%</span></div><p class="fh">Qué parte de las bebidas sin alcohol es agua; el resto son refrescos.</p>
+<label class="f">Presentación cerveza</label><select id="pack" class="hide"><option value="330">330 ml</option><option value="473">473 ml</option><option value="1000">1 litro</option></select><div class="seg" data-for="pack"></div>
+<label class="f">Extras</label><div class="chips"><label class="chip"><input type="checkbox" id="tap">Agua potable disponible</label><label class="chip"><input type="checkbox" id="ice" checked>Comprar hielo</label></div></details>
+<section class="adv panel" id="results"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Tu asado en números</h2><div class="metrics" id="metrics"></div><h3>Comida comestible</h3><div class="chart"><div class="donut" id="donut"><div class="hole" id="hole"></div></div><div class="legend" id="legend"></div></div><h3>Bebidas · litros</h3><div id="bars"></div><p class="muted" id="explain"></p></section>
+<section class="panel" id="costs"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h10.2L20 8H6.2M10 20a1 1 0 1 0 0-.01M17 20a1 1 0 1 0 0-.01"/></svg></span>Lista de compras y costos</h2><div class="upd"><b>Precios de Montevideo</b> verificados el <span id="updLabel"></span>. Se revisan cada semana en webs de supermercados y carnicerías de Montevideo. Las etiquetas indican de dónde sale cada precio; donde dice “estimado” no encontré un precio publicado. Tocá cualquier precio para poner el tuyo.<div class="srcs" id="srcList"></div></div>
+<div class="pmrow adv"><span class="muted">Precios:</span><div class="seg" id="pmMode"><button type="button" data-v="ref">De referencia</button><button type="button" data-v="min">El más barato</button></div></div>
+<div class="item head"><span><b class="hcart">🛒 Comprado</b>Producto</span><span>Precio unit.</span><span>Subtotal</span></div><p class="wxWarn" id="wxWarn" hidden>🌧️ Puede llover el día del asado: conseguí techo o toldo y guardá el carbón seco.</p><p class="gotHint">🛒 Tildá la casilla de cada producto cuando ya lo compraste. No cambia el menú ni las cantidades.</p><div id="buy"></div><p class="gotbar"><span class="muted">Tildá lo que ya compraste.</span> <button type="button" id="clearGot" class="ghost sm">Desmarcar todo</button></p>
+<div class="adv"><div class="stack" id="stack"></div><div class="legend" id="costLegend"></div></div>
+<div class="sum"><span>Total estimado</span><b id="cost">$ 0</b></div><p class="muted" id="costPerson"></p>
+<div class="capbox adv" id="capbox"><div class="caph"><b>Tope de presupuesto</b><div class="seg capseg" id="capMode"><button type="button" data-v="off">Sin tope</button><button type="button" data-v="total">Total</button><button type="button" data-v="pp">Por persona</button></div></div>
+<div id="capBody"><label class="f" for="capAmt" id="capAmtL">Máximo a gastar</label><span class="price"><input type="number" id="capAmt" min="0" step="100" inputmode="numeric" placeholder="Ej.: 8000"></span>
+<div class="cmeter"><i id="capBar"></i><span id="capMark"></span></div><p id="capMsg" class="capmsg"></p></div></div>
+<label class="f" for="split">Dividir entre <span id="splitLabel"></span></label><input type="range" id="split" min="1" max="30" step="1" value="1"><p class="fh">Mové la barra para elegir entre cuántas personas se reparte el total.</p><p class="muted" id="splitNote"></p>
+<div class="actions"><button class="primary" id="copy">Copiar lista</button><a class="btn" id="share" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="ghost" id="resetPrices">Precios de referencia</button></div><p id="status" class="muted" aria-live="polite"></p></section>
+<section class="adv panel" id="bringSec"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h18v13H3zM8 7V5a4 4 0 0 1 8 0v2"/></svg></span>Quién trae qué</h2>
+<p class="muted">Anotá entre quiénes se divide, elegí quién compra cada cosa y te digo cómo queda la cuenta.</p>
+<div class="chips" id="payers"></div><div class="addp"><input type="text" id="newPayer" maxlength="30" placeholder="Agregar a alguien"><button type="button" id="addPayer">Agregar</button></div>
+<div id="assign"></div><h3>Cómo queda la cuenta</h3><div id="settle" class="settle"></div></section>
+<div class="actions"><button id="reset" class="ghost">Reiniciar calculadora</button></div>
+<p class="muted">Estimación de planificación, no pauta nutricional. Mantené agua potable disponible, especialmente con calor. Si hay niños pequeños, coordiná su menú con la familia.</p><p class="endnote">Que no falte nadie en la mesa.</p></main><div class="toast" id="toast" role="status"></div>
+<div class="sticky"><div class="in"><div><small>Total</small><b id="fTotal">$ 0</b></div><span class="sep"></span><div><small id="fSplitL">Por persona</small><b id="fSplit">$ 0</b></div><span class="sep hidem"></span><div class="hidem"><small>Compra</small><b id="foot" style="font-size:18px"></b></div><button class="primary" onclick="document.getElementById('costs').scrollIntoView({behavior:'smooth'})">Ver costos</button></div></div>
+<script type="application/json" id="priceData">{
+ "updated": "2026-12-05",
+ "updatedLabel": "5 de diciembre de 2026",
+ "items": {
+  "Asado de tira": {
+   "p": 635,
+   "src": "El Novillo Alegre",
+   "note": "Asado de tira de novillo, $635/kg",
+   "alt": [
+    {
+     "src": "Carnicería Modelo",
+     "p": 495,
+     "note": "Asado especial, $495/kg"
+    }
+   ]
+  },
+  "Vacío o pulpón": {
+   "p": 750,
+   "src": "El Novillo Alegre",
+   "note": "Pulpón de vacío, $750/kg",
+   "alt": [
+    {
+     "src": "Carnicería Modelo",
+     "p": 630,
+     "note": "Bife de vacío, $630/kg"
+    }
+   ]
+  },
+  "Chorizos": {
+   "p": 68.5,
+   "src": "El Novillo Alegre",
+   "note": "Chorizo extra Cattivelli, $685/kg",
+   "alt": [
+    {
+     "src": "Carnicería Modelo",
+     "p": 71.9,
+     "note": "Chorizo extra Cattivelli, $719/kg"
+    }
+   ]
+  },
+  "Morcillas": {
+   "p": 43,
+   "src": "El Novillo Alegre",
+   "note": "Morcilla dulce, $430/kg",
+   "alt": [
+    {
+     "src": "Carnicería Modelo",
+     "p": 35.9,
+     "note": "Morcilla dulce Gerascoff, $359/kg"
+    },
+    {
+     "src": "Devoto",
+     "p": 42.9,
+     "note": "Morcilla dulce Camposur, $429/kg"
+    }
+   ]
+  },
+  "Cerveza 330": {
+   "p": 68,
+   "src": "Disco",
+   "note": "Patricia 340 ml, precio sin oferta"
+  },
+  "Cerveza 473": {
+   "p": 100,
+   "src": "Disco",
+   "note": "Norteña 473 ml, precio sin oferta"
+  },
+  "Cerveza 1000": {
+   "p": 130,
+   "src": "Distribuidora All In One",
+   "note": "Pilsen 1 L retornable, sin envase"
+  },
+  "Vino": {
+   "p": 419,
+   "src": "Disco",
+   "note": "Tinto Frontera 750 cc"
+  },
+  "Refrescos": {
+   "p": 150,
+   "src": "Disco",
+   "note": "Coca-Cola 2,25 L en promo 2 x $299"
+  },
+  "Agua": {
+   "p": 82,
+   "src": "Disco",
+   "note": "Salus 2,25 L"
+  },
+  "Pan": {
+   "p": 200,
+   "src": "",
+   "note": "Estimado: flauta o felipe de panadería. Rotiserías y panaderías no publican precios en línea; revisalo en tu comercio"
+  },
+  "Carbón": {
+   "p": 53.3,
+   "src": "Carnicería Modelo",
+   "note": "Carbón 3 kg a $160"
+  },
+  "Hielo": {
+   "p": 70,
+   "src": "",
+   "note": "Estimado. Rotiserías y panaderías no publican precios en línea; revisalo en tu comercio"
+  },
+  "Entraña": {
+   "p": 540,
+   "src": "El Novillo Alegre",
+   "note": "Entraña gruesa, $540/kg"
+  },
+  "Colita de cuadril": {
+   "p": 770,
+   "src": "El Novillo Alegre",
+   "note": "Colita de cuadril, $770/kg",
+   "alt": [
+    {
+     "src": "Carnicería Modelo",
+     "p": 677,
+     "note": "Colita chica 1 a 1,3 kg a $779 la pieza (aprox. $677/kg)"
+    }
+   ]
+  },
+  "Matambre": {
+   "p": 495,
+   "src": "El Novillo Alegre",
+   "note": "Matambre, $495/kg"
+  },
+  "Chinchulines": {
+   "p": 270,
+   "src": "El Novillo Alegre",
+   "note": "Chinchulines, $270/kg",
+   "alt": [
+    {
+     "src": "Carnicería Modelo",
+     "p": 219,
+     "note": "Chinchulín, $219/kg"
+    }
+   ]
+  },
+  "Riñones": {
+   "p": 215,
+   "src": "El Novillo Alegre",
+   "note": "Riñón vacuno, $215/kg",
+   "alt": [
+    {
+     "src": "Carnicería Modelo",
+     "p": 199,
+     "note": "Riñones, $199/kg (sin stock al revisar)"
+    }
+   ]
+  },
+  "Mollejas": {
+   "p": 750,
+   "src": "El Novillo Alegre",
+   "note": "Molleja, $750/kg",
+   "alt": [
+    {
+     "src": "Carnicería Modelo",
+     "p": 589,
+     "note": "Molleja, $589/kg"
+    }
+   ]
+  },
+  "Pamplona de cerdo": {
+   "p": 550,
+   "src": "El Novillo Alegre",
+   "note": "Pamplona de cerdo, $550/kg"
+  },
+  "Provoleta": {
+   "p": 165,
+   "src": "El Novillo Alegre",
+   "note": "Queso provolone Farming 200 g",
+   "alt": [
+    {
+     "src": "Carnicería Modelo",
+     "p": 160,
+     "note": "Queso provolone 300 g a $240 (equivale a $160 cada 200 g)"
+    }
+   ]
+  },
+  "Picada": {
+   "p": 900,
+   "src": "",
+   "note": "Estimado: tabla de fiambres y quesos ya armada. Rotiserías y panaderías no publican precios en línea; revisalo en tu comercio"
+  },
+  "Picada|casero": {
+   "p": 715,
+   "src": "Carnicería Modelo + Disco",
+   "note": "Por kg armada: 0,5 kg queso Danbo Conaprole ($630/kg, Carnicería Modelo), 0,3 kg salame ($839–1195/kg, Disco), 0,2 kg aceitunas (estimado $500/kg)",
+   "alt": [
+    {
+     "src": "Carnicería Modelo",
+     "p": 630,
+     "note": "Queso Danbo Conaprole, $63 los 100 g"
+    }
+   ]
+  },
+  "Morrones rellenos": {
+   "p": 160,
+   "src": "",
+   "note": "Estimado: por unidad, de rotisería. Rotiserías y panaderías no publican precios en línea; revisalo en tu comercio"
+  },
+  "Morrones rellenos|casero": {
+   "p": 120,
+   "src": "Calculado",
+   "note": "Por unidad: morrón 200 g (~$350/kg, UAM mayorista 12/10/2026 ×1,5 para minorista), huevo ($220 la docena, El Novillo Alegre) y 50 g de muzzarella ($625/kg, Carnicería Modelo)"
+  },
+  "Papas y boniatos": {
+   "p": 87,
+   "src": "Disco + UAM",
+   "note": "Papa rosada $79/kg (Disco); boniato ~$95/kg (UAM mayorista 12/10/2026 ×1,5 para minorista)"
+  },
+  "Ensalada rusa": {
+   "p": 450,
+   "src": "",
+   "note": "Estimado: por kg, de rotisería. Rotiserías y panaderías no publican precios en línea; revisalo en tu comercio"
+  },
+  "Ensalada rusa|casero": {
+   "p": 170,
+   "src": "Calculado",
+   "note": "Por kg: papa $79/kg y zanahoria $79/kg (Disco), arvejas en lata y mayonesa (estimado), 2 huevos ($220 la docena, El Novillo Alegre)"
+  },
+  "Ensalada mixta": {
+   "p": 380,
+   "src": "",
+   "note": "Estimado: por kg, de rotisería. Rotiserías y panaderías no publican precios en línea; revisalo en tu comercio"
+  },
+  "Ensalada mixta|casero": {
+   "p": 175,
+   "src": "Calculado",
+   "note": "Por kg: tomate ~$285/kg, lechuga ~$32 la planta, cebolla ~$85/kg (UAM mayorista 12/10/2026 ×1,5 para minorista). El tomate está caro en primavera"
+  },
+  "Chimichurri": {
+   "p": 220,
+   "src": "El Novillo Alegre",
+   "note": "Salsas varias, $220 la unidad"
+  },
+  "Chimichurri|casero": {
+   "p": 115,
+   "src": "Calculado",
+   "note": "Frasco 250 g: atado de perejil ~$80 y ajo (UAM mayorista 12/10/2026 ×1,5 para minorista), aceite y vinagre (estimado)"
+  },
+  "Salsa criolla": {
+   "p": 400,
+   "src": "",
+   "note": "Estimado: por kg, de rotisería. Rotiserías y panaderías no publican precios en línea; revisalo en tu comercio"
+  },
+  "Salsa criolla|casero": {
+   "p": 230,
+   "src": "Calculado",
+   "note": "Por kg: tomate ~$285/kg, cebolla ~$85/kg, morrón ~$300/kg (UAM mayorista 12/10/2026 ×1,5 para minorista)"
+  },
+  "Flan": {
+   "p": 420,
+   "src": "",
+   "note": "Estimado: por kg, comprado hecho. Rotiserías y panaderías no publican precios en línea; revisalo en tu comercio"
+  },
+  "Flan|casero": {
+   "p": 215,
+   "src": "Calculado",
+   "note": "Por kg: 0,7 L de leche, 6 huevos ($220 la docena, El Novillo Alegre), azúcar y 150 g de dulce de leche (estimado)"
+  },
+  "Ensalada de frutas": {
+   "p": 380,
+   "src": "",
+   "note": "Estimado: por kg, comprada hecha. Rotiserías y panaderías no publican precios en línea; revisalo en tu comercio"
+  },
+  "Ensalada de frutas|casero": {
+   "p": 215,
+   "src": "Calculado",
+   "note": "Por kg: banana y manzana $119/kg, naranja $49/kg (Disco), frutilla y durazno ~$300/kg (UAM mayorista 12/10/2026 ×1,5 para minorista)"
+  },
+  "Vegetales a la parrilla": {
+   "p": 175,
+   "src": "Disco + UAM",
+   "note": "Zapallito $79/kg (Disco); berenjena ~$245, morrón ~$300 y cebolla ~$85 por kg (UAM mayorista 12/10/2026 ×1,5 para minorista)"
+  },
+  "Hamburguesas": {
+   "p": 47.5,
+   "src": "El Novillo Alegre",
+   "note": "Hamburguesa vacuna x2 a $95"
+  },
+  "Pan de hamburguesa": {
+   "p": 25,
+   "src": "",
+   "note": "Estimado: por unidad. Rotiserías y panaderías no publican precios en línea; revisalo en tu comercio"
+  },
+  "Pan sin TACC": {
+   "p": 600,
+   "src": "",
+   "note": "Estimado: pan con sello sin TACC, por kg. Rotiserías y panaderías no publican precios en línea; revisalo en tu comercio"
+  },
+  "Casatas": {
+   "p": 534,
+   "src": "Disco",
+   "note": "Helado Conaprole 2 L (≈1 kg), Disco dic 2026: $534 (vainilla en oferta $528, 5 L $849)"
+  },
+  "Helado individual": {
+   "p": 98,
+   "src": "Disco",
+   "note": "Helado Máxima Conaprole, Disco dic 2026: $98 (alfajor helado $82, vaso 250 cc $109)"
+  }
+ }
+}</script>
+<script>
+{
+const SV=b=>`<svg viewBox="0 0 32 32" aria-hidden="true">${b}</svg>`,IC={
+'Asado de tira':SV('<rect x="3" y="9" width="26" height="14" rx="4" fill="#a83a22"/><rect x="3" y="9" width="26" height="4" rx="2" fill="#e08a6a"/><circle cx="9" cy="17" r="2.6" fill="#f6e3d3"/><circle cx="16" cy="17" r="2.6" fill="#f6e3d3"/><circle cx="23" cy="17" r="2.6" fill="#f6e3d3"/>'),
+'Vacío o pulpón':SV('<path d="M4 18c0-6 6-10 13-10s11 4 11 9-5 8-12 8S4 23 4 18z" fill="#b2402a"/><path d="M6 14c3-4 8-6 13-5" stroke="#f3d1bd" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M10 19l3 2m4-4l3 2m-2 3l3 1" stroke="#7d2414" stroke-width="1.4" stroke-linecap="round"/>'),
+'Chorizos':SV('<rect x="2" y="12" width="13" height="8" rx="4" fill="#b84a2c"/><rect x="17" y="12" width="13" height="8" rx="4" fill="#b84a2c"/><path d="M15 16h2" stroke="#7a2a17" stroke-width="2"/><path d="M5 14.5h6m9 0h6" stroke="#ec9a74" stroke-width="1.6" stroke-linecap="round"/>'),
+'Morcillas':SV('<path d="M5 21c0-7 6-12 13-12 5 0 9 2 9 5s-3 3-6 3c-4 0-7 2-7 5 0 2-2 3-5 3s-4-1-4-4z" fill="#4a1a1c"/><path d="M10 15c2-2 5-3 8-3" stroke="#8a4448" stroke-width="1.6" fill="none" stroke-linecap="round"/>'),
+'Picada':SV('<path d="M3 22l20-12 6 6v6z" fill="#f0c04a"/><path d="M3 22h26v4H3z" fill="#d9a12e"/><circle cx="14" cy="19" r="1.8" fill="#d9a12e"/><circle cx="21" cy="16" r="1.4" fill="#d9a12e"/><circle cx="24" cy="21" r="1.6" fill="#d9a12e"/>'),
+'Ensaladas':SV('<path d="M4 15h24c0 6-5 11-12 11S4 21 4 15z" fill="#d8b48a"/><circle cx="11" cy="12" r="4" fill="#e2453a"/><path d="M15 13c1-5 5-8 10-7-1 5-5 8-10 7z" fill="#3f8a4a"/><path d="M7 14c-1-3 1-6 4-7" stroke="#5aa35f" stroke-width="2.4" fill="none" stroke-linecap="round"/>'),
+'Pan':SV('<rect x="3" y="11" width="26" height="11" rx="5.5" fill="#d79a4e" transform="rotate(-12 16 16)"/><path d="M10 13l2 5m4-6l2 5m4-6l2 5" stroke="#f3d39a" stroke-width="2" stroke-linecap="round" transform="rotate(-12 16 16)"/>'),
+'Postre':SV('<path d="M8 12h16l3 12H5z" fill="#f2c45c"/><path d="M8 12h16l.8 3.5H7.2z" fill="#9a4f17"/><path d="M3 25h26" stroke="#c9b8a6" stroke-width="2.4" stroke-linecap="round"/>'),
+'Cerveza':SV('<rect x="7" y="9" width="15" height="18" rx="2" fill="#f2b33a"/><path d="M22 13h3a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3h-3" stroke="#d9952a" stroke-width="2.4" fill="none"/><path d="M6 10c0-3 3-4 5-3 1-2 5-2 6 0 2-1 5 0 5 3z" fill="#fff8ea"/><path d="M11 14v9m5-9v9" stroke="#ffd46e" stroke-width="1.6" stroke-linecap="round"/>'),
+'Vino':SV('<path d="M13 3h6v7c3 1 4 3 4 6v11a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2V16c0-3 1-5 4-6z" fill="#6e1d33"/><rect x="9" y="17" width="14" height="7" fill="#f3e6d6"/><rect x="13" y="2" width="6" height="3" fill="#b28a3a"/>'),
+'Refrescos':SV('<path d="M13 3h6v4c3 2 4 4 4 7v13a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V14c0-3 1-5 4-7z" fill="#2f2a2a"/><rect x="9" y="15" width="14" height="6" fill="#d4372a"/><rect x="13" y="2" width="6" height="3" fill="#d4372a"/>'),
+'Agua':SV('<path d="M13 3h6v4c3 2 4 4 4 7v13a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V14c0-3 1-5 4-7z" fill="#9fd0f0"/><path d="M9 18h14v4H9z" fill="#3c8fd0"/><rect x="13" y="2" width="6" height="3" fill="#3c8fd0"/>'),
+'Agua potable disponible':SV('<path d="M16 4c5 7 8 11 8 15a8 8 0 0 1-16 0c0-4 3-8 8-15z" fill="#4f9ad6"/><path d="M12 19a4 4 0 0 0 4 4" stroke="#cfe8fa" stroke-width="2" fill="none" stroke-linecap="round"/>'),
+'Carbón':SV('<path d="M4 24l4-8 7 2 3 6z" fill="#2b2523"/><path d="M14 24l4-10 8 3 3 7z" fill="#3a3230"/><path d="M9 25l5-6 6 2 1 4z" fill="#1d1816"/><path d="M17 17l2-2" stroke="#ff7a2e" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="20" r="1.2" fill="#ff9a3e"/>'),
+'Hielo':SV('<path d="M8 11l9-4 9 4v11l-9 4-9-4z" fill="#cfeefb"/><path d="M8 11l9 4 9-4M17 15v11" stroke="#8cc8e6" stroke-width="1.6" fill="none"/><path d="M11 12l3 1.3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>')},
+_icx=Object.assign(IC,{
+'Entraña':SV('<path d="M3 14c4-3 9-4 14-3s8 1 12-1c-1 5-5 9-12 9S5 18 3 14z" fill="#a33520"/><path d="M6 15c5 1 10 1 16-1" stroke="#e08a6a" stroke-width="1.6" fill="none" stroke-linecap="round"/>'),
+'Colita de cuadril':SV('<path d="M4 20c0-6 5-11 12-11 6 0 12 3 12 7 0 5-7 8-14 8-6 0-10-1-10-4z" fill="#b2402a"/><path d="M6 21c4 2 12 2 20-3" stroke="#f3d1bd" stroke-width="2.4" fill="none" stroke-linecap="round"/>'),
+'Matambre':SV('<circle cx="16" cy="16" r="11" fill="#b84a2c"/><path d="M16 16m-7 0a7 7 0 1 1 7 7m0-7m-3.5 0a3.5 3.5 0 1 1 3.5 3.5" stroke="#f3c7a8" stroke-width="2" fill="none"/><path d="M5 12h22M5 20h22" stroke="#7a2a17" stroke-width="1.4"/>'),
+'Chinchulines':SV('<path d="M6 22c-3-4 1-8 5-6s3 6 7 6 6-4 3-7-8-2-8-6 5-5 9-3" stroke="#c8784a" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M6 22c-3-4 1-8 5-6s3 6 7 6 6-4 3-7-8-2-8-6 5-5 9-3" stroke="#e9a777" stroke-width="1.5" fill="none" stroke-linecap="round"/>'),
+'Riñones':SV('<path d="M11 6c-5 0-8 5-8 10s3 10 9 10c4 0 5-3 3-5s-2-6 0-8 2-7-4-7z" fill="#7d2a25"/><path d="M21 6c5 0 8 5 8 10s-3 10-9 10c-4 0-5-3-3-5s2-6 0-8-2-7 4-7z" fill="#93332c"/>'),
+'Mollejas':SV('<ellipse cx="12" cy="17" rx="8" ry="6" fill="#e6b08e"/><ellipse cx="21" cy="14" rx="7" ry="5.5" fill="#d99a76"/><path d="M8 16c2-2 5-2 7 0m3-3c2-1 4-1 6 1" stroke="#b8714f" stroke-width="1.4" fill="none" stroke-linecap="round"/>'),
+'Pamplona de cerdo':SV('<rect x="4" y="9" width="24" height="14" rx="7" fill="#d98a6a"/><path d="M10 9v14M16 9v14M22 9v14" stroke="#f6e3d3" stroke-width="1.6"/><circle cx="28" cy="16" r="3" fill="#a8552f"/>'),
+'Provoleta':SV('<circle cx="16" cy="17" r="11" fill="#f2c45c"/><circle cx="16" cy="17" r="8" fill="#f7d77e"/><path d="M8 13l16 0M8 18h16M10 23h12" stroke="#8a5a1a" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M22 7c1-2 3-2 4-1" stroke="#3f8a4a" stroke-width="2" stroke-linecap="round" fill="none"/>'),
+'Morrones rellenos':SV('<path d="M7 12c0-3 4-4 9-4s9 1 9 4c0 8-3 15-9 15S7 20 7 12z" fill="#d4372a"/><path d="M9 12c2-2 12-2 14 0-2 2-12 2-14 0z" fill="#f7e07a"/><path d="M16 8c0-3 2-4 3-4" stroke="#3f8a4a" stroke-width="2.4" fill="none" stroke-linecap="round"/>'),
+'Papas y boniatos':SV('<ellipse cx="12" cy="18" rx="8" ry="6" fill="#c99a5e"/><ellipse cx="21" cy="15" rx="8" ry="5" fill="#b4523a" transform="rotate(-20 21 15)"/><circle cx="10" cy="17" r="1" fill="#8a6434"/><circle cx="14" cy="20" r="1" fill="#8a6434"/><path d="M2 26h28" stroke="#3a3230" stroke-width="2.4" stroke-linecap="round"/>'),
+'Ensalada rusa':SV('<path d="M4 15h24c0 6-5 11-12 11S4 21 4 15z" fill="#d8b48a"/><path d="M5 15c2-5 20-5 22 0z" fill="#fff3c4"/><rect x="9" y="11" width="3" height="3" fill="#f0a03a"/><circle cx="16" cy="12" r="1.6" fill="#5aa35f"/><rect x="19" y="11.5" width="3" height="3" fill="#f6e7b0"/><circle cx="13" cy="13.5" r="1.4" fill="#5aa35f"/>'),
+'Ensalada mixta':SV('<path d="M4 15h24c0 6-5 11-12 11S4 21 4 15z" fill="#d8b48a"/><circle cx="11" cy="12" r="4" fill="#e2453a"/><path d="M15 13c1-5 5-8 10-7-1 5-5 8-10 7z" fill="#3f8a4a"/><path d="M7 14c-1-3 1-6 4-7" stroke="#5aa35f" stroke-width="2.4" fill="none" stroke-linecap="round"/>'),
+'Chimichurri':SV('<rect x="8" y="9" width="16" height="18" rx="3" fill="#3f6b2a"/><rect x="7" y="5" width="18" height="5" rx="1.5" fill="#b3341c"/><circle cx="12" cy="16" r="1.4" fill="#c8402a"/><circle cx="19" cy="20" r="1.4" fill="#c8402a"/><circle cx="15" cy="22" r="1" fill="#e8d27a"/><path d="M11 13h10" stroke="#7fae5a" stroke-width="1.6"/>'),
+'Salsa criolla':SV('<path d="M4 15h24c0 6-5 11-12 11S4 21 4 15z" fill="#e9dccb"/><path d="M5 15c2-4 20-4 22 0z" fill="#d4372a"/><rect x="9" y="12" width="3" height="2.5" fill="#f6efe2"/><rect x="18" y="11.5" width="3" height="2.5" fill="#3f8a4a"/><rect x="14" y="12.5" width="2.5" height="2" fill="#f2c45c"/>'),
+'Flan':SV('<path d="M8 12h16l3 12H5z" fill="#f2c45c"/><path d="M8 12h16l.8 3.5H7.2z" fill="#9a4f17"/><ellipse cx="24" cy="24" rx="4" ry="2" fill="#a65a22"/><path d="M3 26h26" stroke="#c9b8a6" stroke-width="2.4" stroke-linecap="round"/>'),
+'Ensalada de frutas':SV('<path d="M4 15h24c0 6-5 11-12 11S4 21 4 15z" fill="#bfe1f2"/><circle cx="10" cy="13" r="3" fill="#e2453a"/><circle cx="16" cy="12" r="3" fill="#f2b33a"/><circle cx="22" cy="13" r="3" fill="#7bbf4a"/><path d="M16 9c0-2 1-3 2-3" stroke="#3f8a4a" stroke-width="1.6" fill="none"/>'),
+'Vegetales a la parrilla':SV('<rect x="4" y="12" width="12" height="6" rx="3" fill="#3f8a4a"/><path d="M6 15h8" stroke="#9fd08a" stroke-width="1.4"/><ellipse cx="22" cy="14" rx="7" ry="4.5" fill="#5b2a6e"/><path d="M27 11l2-2" stroke="#3f8a4a" stroke-width="2" stroke-linecap="round"/><path d="M8 22c2-3 6-3 8 0s6 3 8 0" stroke="#d4372a" stroke-width="3.5" fill="none" stroke-linecap="round"/>'),
+'Hamburguesas':SV('<path d="M5 14c0-5 5-8 11-8s11 3 11 8z" fill="#d79a4e"/><rect x="4" y="15" width="24" height="4" rx="2" fill="#6a2e18"/><path d="M4 19h24l-2 2H6z" fill="#5aa35f"/><path d="M5 22h22c0 3-3 4-11 4S5 25 5 22z" fill="#d79a4e"/><circle cx="12" cy="10" r=".8" fill="#fff3c4"/><circle cx="17" cy="9" r=".8" fill="#fff3c4"/><circle cx="21" cy="11" r=".8" fill="#fff3c4"/>'),
+'Helado':SV('<path d="M10 15l6 14 6-14z" fill="#d79a4e"/><path d="M12 18l6 3m-5 1l3-6" stroke="#b77a34" stroke-width="1.2"/><circle cx="13" cy="12" r="5" fill="#f6d7e3"/><circle cx="19" cy="12" r="5" fill="#a0532e"/><circle cx="16" cy="7" r="4.5" fill="#fff3c4"/>')}),
+MI={pic:'Picada',sal:'Ensaladas',pan:'Pan',post:'Postre',cho:'Chorizos',mor:'Morcillas'};
+
+const $=id=>document.getElementById(id), cats=[['Niños 0–2',0,0,0],['Niños 3–5',.3,.5,0],['Niños 6–11',.5,.75,0],['Varones 12–17',1,1.25,0],['Mujeres 12–17',.8,1,0],['Hombres 18–39',1.1,1.4,1],['Mujeres 18–39',.8,1.2,1],['Hombres 40–64',1,1.35,1],['Mujeres 40–64',.8,1.15,1],['Hombres 65+',.8,1.1,1],['Mujeres 65+',.7,1,1]], defaults=[0,0,0,0,0,0,0,0,0,0,0], menus=[], ids=['app','hours','heat','margin','bn','be','vn','ve','water','pack','tap','ice','kidsMenu','eatAt',...menus.map(x=>x[0])];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PD=JSON.parse(document.getElementById('priceData').textContent),DP=Object.fromEntries(Object.entries(PD.items).map(([k,v])=>[k,v.p]));
+const GROUP={'Asado de tira':0,'Vacío o pulpón':0,'Chorizos':0,'Morcillas':0,'Picada':1,'Ensaladas':1,'Pan':1,'Postre':1,'Cerveza':2,'Vino':2,'Refrescos':2,'Agua':2,'Carbón':3,'Hielo':3}, GN=[['Carnes y achuras','#b3341c'],['Entradas, ensaladas y postres','#2f6b3a'],['Bebidas','#e3a33a'],['Carbón y hielo','#6b645c']];
+let counts=[...defaults],prices={},last=[],split=null;
+const fmt=n=>n.toLocaleString('es-UY',{maximumFractionDigits:2}),money=n=>'$ '+Math.round(n).toLocaleString('es-UY'),num=id=>Math.max(0,Number($(id).value)||0),yes=id=>$(id).checked,esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pkey=name=>name==='Cerveza'?'Cerveza '+num('pack'):name, price=k=>{if(k==null)return 0;if(k in prices&&prices[k]!=='')return Math.max(0,Number(prices[k])||0);let o=srcOf(k);return o?o.p:(DP[k]??0)};
+$('updLabel').textContent=PD.updatedLabel;$('hUpd').textContent=PD.updatedLabel;
+$('srcList').textContent='Fuentes: '+[...new Set(Object.values(PD.items).flatMap(v=>[v.src,...(v.alt||[]).map(a=>a.src)]).filter(Boolean).flatMap(s=>s.split(/\s*\+\s*/)).filter(s=>s&&s!=='Calculado'))].join(' · ');
+
+// Catálogo de parrillada uruguaya. t: cut (peso relativo w, rinde y), ach (porción s de la carne, rinde y), kg (kg por porción adulta), un (unidades por porción), c: tiene opción casero
+const CAT=[
+['Cortes a la parrilla',[
+ {id:'asado',n:'Asado de tira',t:'cut',w:.577,y:.5,on:1,h:'rinde 50% (hueso)'},
+ {id:'vacio',n:'Vacío o pulpón',t:'cut',w:.423,y:.7333,on:1,h:'rinde 73%'},
+ {id:'entrana',n:'Entraña',t:'cut',w:.18,y:.7,h:'rinde 70%'},
+ {id:'colita',n:'Colita de cuadril',t:'cut',w:.2,y:.75,h:'rinde 75%'},
+ {id:'matambre',n:'Matambre',t:'cut',w:.15,y:.65,h:'a la parrilla o al roquefort'}]],
+['Achuras y embutidos',[
+ {id:'chorizo',n:'Chorizos',t:'ach',s:.208,y:.8,u100:1,on:1,h:'un. de 100 g'},
+ {id:'morcilla',n:'Morcillas',t:'ach',s:.117,y:.9,u100:1,on:1,h:'dulce o salada'},
+ {id:'chinchu',n:'Chinchulines',t:'ach',s:.05,y:.45,h:'bien crocantes'},
+ {id:'rinon',n:'Riñones',t:'ach',s:.03,y:.6,h:'riñoncitos'},
+ {id:'molleja',n:'Mollejas',t:'ach',s:.05,y:.6,h:'con limón'},
+ {id:'pamplona',n:'Pamplona de cerdo',t:'ach',s:.08,y:.8,h:'rellena, rinde 80%'}]],
+['Entradas y al fuego',[
+ {id:'picada',n:'Picada',t:'kg',k:.06,c:1,on:1,g:'ent',h:'quesos y fiambres',ing:[['queso dambo',.5,'kg'],['salame',.3,'kg'],['aceitunas',.2,'kg']]},
+ {id:'provoleta',n:'Provoleta',t:'un',per:4,w1:.2,g:'ent',h:'1 cada 4 personas',unit:'un. de 200 g'},
+ {id:'morrones',n:'Morrones rellenos',t:'un',per:2,w1:.18,c:1,g:'side',h:'medio por persona',unit:'un.',ing:[['morrones',1,'un.'],['huevos',1,'un.'],['muzzarella',.05,'kg']]},
+ {id:'papas',n:'Papas y boniatos',t:'kg',k:.12,g:'side',h:'al rescoldo'}]],
+['Ensaladas, pan y salsas',[
+ {id:'rusa',n:'Ensalada rusa',t:'kg',k:.09,c:1,on:1,g:'side',ing:[['papa',.55,'kg'],['zanahoria',.2,'kg'],['arvejas',.1,'kg'],['huevos',2,'un.'],['mayonesa',.15,'kg']]},
+ {id:'mixta',n:'Ensalada mixta',t:'kg',k:.07,c:1,on:1,g:'side',h:'lechuga, tomate y cebolla',ing:[['lechuga',.35,'kg'],['tomate',.45,'kg'],['cebolla',.2,'kg']]},
+ {id:'pan',n:'Pan',t:'kg',k:.06,on:1,g:'pan',h:'flauta o felipe'},
+ {id:'chimi',n:'Chimichurri',t:'jar',k:.02,jar:.25,c:1,on:1,g:'salsa',unit:'frasco 250 g',ing:[['perejil',1,'atado'],['ajo',3,'dientes'],['aceite',.15,'L'],['vinagre',.05,'L']]},
+ {id:'criolla',n:'Salsa criolla',t:'kg',k:.03,c:1,g:'salsa',ing:[['tomate',.45,'kg'],['cebolla',.3,'kg'],['morrón',.25,'kg']]}]],
+['Postres',[
+ {id:'flan',n:'Flan',t:'kg',k:.1,c:1,on:1,g:'post',h:'con dulce de leche',ing:[['leche',.7,'L'],['huevos',6,'un.'],['azúcar',.2,'kg'],['dulce de leche',.15,'kg']]},
+ {id:'frutas',n:'Ensalada de frutas',t:'kg',k:.12,c:1,g:'post',ing:[['fruta de estación',1.1,'kg'],['jugo de naranja',.2,'L']]},
+ {id:'helado',n:'Helado individual',t:'un',per:1,w1:.08,g:'post',h:'cucurucho o bombón, uno por persona',unit:'un.'},  {id:'casata',n:'Casatas',t:'un',per:10,w1:1,g:'post',h:'helado familiar de 2 L, rinde unas 10 porciones',unit:'casata 2 L (≈1 kg)'}]]],
+CI=Object.fromEntries(CAT.flatMap(g=>g[1]).map(x=>[x.id,x])),
+MENUS={clasico:['asado','vacio','chorizo','morcilla','picada','rusa','mixta','pan','chimi','flan','casata'],
+completa:['asado','vacio','entrana','colita','matambre','chorizo','morcilla','chinchu','rinon','molleja','pamplona','picada','provoleta','morrones','papas','rusa','mixta','pan','chimi','criolla','flan','frutas','casata'],
+economico:['vacio','chorizo','morcilla','rusa','mixta','pan','chimi','frutas']};
+let sel=Object.fromEntries(Object.values(CI).map(x=>[x.id,!!x.on])),how=Object.fromEntries(Object.values(CI).filter(x=>x.c).map(x=>[x.id,'casero']));
+try{let c=JSON.parse(localStorage.getItem('asadoMenuV2'));if(c){Object.assign(sel,c.sel||{});Object.assign(how,c.how||{})}}catch(e){}
+const isOn=id=>!!sel[id];
+function renderCatalog(){$('catalog').innerHTML=CAT.map(([g,items])=>`<div class="cg"><h3>${g}</h3><div class="cgrid">${items.map(x=>`<div class="fi${sel[x.id]?' on':''}" data-id="${x.id}"><button type="button" class="ft" role="switch" aria-checked="${!!sel[x.id]}" data-t="${x.id}"><span class="pic">${IC[x.n]||''}</span><span class="fn"><b>${x.n}</b><small>${x.h||''}</small></span><span class="sw"></span></button>${x.c?`<div class="hw" role="group" aria-label="${x.n}: casero o comprado"><button type="button" data-h="${x.id}" data-v="casero" class="${how[x.id]==='casero'?'on':''}">Casero</button><button type="button" data-h="${x.id}" data-v="comprado" class="${how[x.id]==='comprado'?'on':''}">Comprado</button></div>`:''}</div>`).join('')}</div></div>`).join('');
+ let k=Object.values(sel).filter(Boolean).length;$('foodLabel').textContent=k+(k===1?' producto':' productos')}
+$('catalog').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.t){sel[b.dataset.t]=!sel[b.dataset.t]}else if(b.dataset.h){how[b.dataset.h]=b.dataset.v}else return;saveMenu();renderCatalog();calc()});
+$('menuPresets').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.m){let m=MENUS[b.dataset.m];Object.keys(sel).forEach(id=>sel[id]=m.includes(id))}else if(b.dataset.h){Object.keys(how).forEach(id=>how[id]=b.dataset.h)}saveMenu();renderCatalog();calc();applyMode()});
+function saveMenu(){try{localStorage.setItem('asadoMenuV2',JSON.stringify({sel,how}))}catch(e){}}
+const ingTxt=(x,qty)=>x.ing.map(([n,a,u])=>{let v=a*qty;if(u==='un.'||u==='dientes'||u==='atado'){let c=Math.max(1,Math.ceil(v));return c+' '+(u==='un.'?(c===1?n.replace(/es$|s$/,''):n):(c===1&&u==='dientes'?'diente':u)+' de '+n)}if(u==='kg')return (v<1?Math.max(10,Math.round(v*100)*10)+' g':fmt(Math.round(v*10)/10)+' kg')+' de '+n;return (v<1?Math.max(10,Math.round(v*100)*10)+' ml':fmt(Math.round(v*10)/10)+' L')+' de '+n}).join(' · ');
+
+let pm='ref',spec={veg:0,cel:0},guests=[],bring={people:[],asg:{}},lastCost=0;
+try{pm=localStorage.getItem('asadoPM')||'ref';Object.assign(spec,JSON.parse(localStorage.getItem('asadoSpec'))||{});guests=JSON.parse(localStorage.getItem('asadoGuests'))||[];Object.assign(bring,JSON.parse(localStorage.getItem('asadoBring'))||{})}catch(e){}
+const store=(k,v)=>{try{localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v))}catch(e){}};
+const allOpts=k=>{let b=PD.items[k];if(!b)return [];return [{src:b.src,p:b.p,note:b.note},...(b.alt||[])]};
+const srcOf=k=>{let o=allOpts(k);if(!o.length)return null;return pm==='min'?o.reduce((a,b)=>b.p<a.p?b:a):o[0]};
+const cheaper=k=>{if(pm==='min')return null;let o=allOpts(k);if(o.length<2)return null;let c=o.slice(1).reduce((a,b)=>b.p<a.p?b:a);return c.p<o[0].p?c:null};
+IC['Helado individual']=IC['Helado'];IC['Casatas']=SV('<rect x="4" y="11" width="24" height="15" rx="2.5" fill="#f2efe8" stroke="#8a6a4a" stroke-width="1.2"/><rect x="4" y="8" width="24" height="5" rx="2" fill="#3f7fbf"/><rect x="6" y="16" width="20" height="3.2" fill="#f4c6d6"/><rect x="6" y="19.2" width="20" height="3.2" fill="#8a4a2a"/><rect x="6" y="12.8" width="20" height="3.2" fill="#fff3c4"/><rect x="13" y="9.3" width="6" height="2.4" rx="1" fill="#fff"/>');const GLUTEN=['Casatas','Chorizos','Morcillas','Pamplona de cerdo','Picada','Ensalada rusa','Chimichurri','Helado individual','Hamburguesas','Flan'];
+const COOK={asado:[100,'del lado del hueso, fuego medio-bajo; se da vuelta una vez'],vacio:[90,'del lado de la grasa primero'],entrana:[25,'fuego fuerte, que quede jugosa'],colita:[50,'del lado de la grasa'],matambre:[75,'fuego bajo, tapado con papel aluminio'],chorizo:[35,'fuego medio, sin pincharlos'],morcilla:[20,'fuego bajo, que no se revienten'],chinchu:[50,'bien crocantes'],rinon:[25,'con sal gruesa'],molleja:[40,'limón al final'],pamplona:[45,'fuego medio, dando vuelta seguido'],provoleta:[10,'en provoletera o aluminio, con orégano'],morrones:[35,'rellenos con huevo y queso'],papas:[60,'envueltas en aluminio entre las brasas']};
+const ART='https://claude.ai/artifact/Dw2fvUwzvcvLAaamnt9Ffz';
+const GROUPS=[['Adultos',[['18–39',5,6],['40–64',7,8],['65+',9,10]]],['Adolescentes',[['12–17',3,4]]],['Niños',[['6–11',2],['3–5',1],['0–2',0,null,'Menú aparte']]]];
+const ctr=i=>`<div class="counter"><button aria-label="Quitar ${cats[i][0]}" data-i="${i}" data-d="-1" id="m${i}">−</button><input class="cnt" id="n${i}" data-i="${i}" type="number" min="0" max="99" inputmode="numeric" aria-label="${cats[i][0]}" value="0"><button class="add" aria-label="Agregar ${cats[i][0]}" data-i="${i}" data-d="1">+</button></div>`;
+const AV={"h30": "data:image/webp;base64,UklGRqQEAABXRUJQVlA4IJgEAABQFwCdASpgAGAAPpE+mUglo6KhMdc8ALASCWMAz1yNzVXwpaK+lc5dv8y5hzpwmhUWG+7gNSQgXiePJMJnUPwvjReHtNN1FvbrBuaxq06gxaTphiznYSPt9VmtITyjmuCqZCW/GQrh0O3f4zCqcCs1628V+xH99Lm5w+PAZUB54RgeZPar14NGyXQIovFFlzia2E66rsZOAB1Y1qJs6MT4DucO/qmKxSYFl7XpoWIy2WipwyWdxZiYjJ+KM5lb7LZT0gAA/viShew0s+mvBd357/1Un0Gl6j7wuwQJvz0/9tNOLWAAUe/iz0KFyKcQ/hkM1RS1t254a1DIZz/hZ+bJaNrCuT+X/VperS7sF7175ph9qhoI/7hdxP+sTvPc8fNXHmVdJUtZaPw/W1RyYC5YVT9MO1W8HWoD+GvLukiVnjWLWenfitUd/mbVjaFGHsOlauDx/xulxnBk8WdRElJL2hhIbxGMJXiWtHATcceRc1nKUS/XuUT+36GydwwRCt35vMZIOE8QqvseHw6Qc00jpH/zwnI3yBiKwybqlc+nx9WvxwveZruhNpsAa6PrP0Igq8zd0+Ygls9U+aGBIbqZp5bnIJGWmdHhEN9YKooN3Yk40WKQHRKf3fy4sFuL7U2lC2c+lwb2NZ4nRFpy91Uj9PMLiwz3bG6WELSwNCwbrxTvaIJ16civXako95ZBtfviMeJnaHlID21U+m+XuxzzFiG/BoAFGOfyBNCVs+tuFd3LVQqiHtwpDnsfM8uaumlC/XaYvN8AmamtQJEtyd9vz1oZxGynoVRB+RF/n3ZWwCTLln02yAfoSvBd4zispg8Po8k/usvTAmh7NpbZKuZwMj9Sv1L7fInmnMW93ip2j0pDTqpQi5WdQ0jAt1Ua+2tgb7sBP6CLv3sVzdIvbQcK5KBOBBwiSQpd6gJHamSPp2LRwMz9TpwsMEUAzdTrKquv3JuyrQD0zIW3M1bDk7MWL2k3G7AidoOA1briXZsA1gap1KYxRtoiXU0JVX9RfMZ0X8v76SXmNekdKHljubyQBklvWgxluGqkAvMXXpJmBul6ZfGBXlbWAFhXH1O+DqbUrOufQvJck/zqRUo7tRn9z75eDmjMxLsJI6asPM96aIW5DCVg02AG5+MJtLTpag2lgvTUXr2NdkwuAvgxBSkkhRkJKilWihtFPjs9ev7M7bBf/q4T4VO+Fc6hvvBMo2Vn7ZrZ/awwzx2cu7x02BCV8NkpAkQHE7BoBysM+QP2QwAhN2IEU4QoDLZp0avcDc6NWRZeW2M6mNcz5ahU0eyuZa8dSbLyCrHvNDXgeZJk1066LZvtCvtLfYqJ0DXvmbUPlJ3Nq1o7a6NyvaqbG08x1Vs7VWZ+YXesiNVBGURriGK5V+ZMrE5hgjdVTqc13NOwhkUooFJfntRmiSyJ/LoLQ9ixpRgaCIq5zgw72D8h1fFx+Wf0sgAGxOPrd4C0lmx8KXbJv3eNkCh3ZHSINubpijp8gjBrcFLTXqgWdKO+VV7VEXkE39gXxWuWh9k5Kn4J03MyrRK7OoFIrRxFDfDm7ix+0aTgAAA=", "m30": "data:image/webp;base64,UklGRkQFAABXRUJQVlA4IDgFAABQGQCdASpgAGAAPpE+mEglo6KhMPXssLASCWUAyjTehdy3M1Ya9/FGft0Mb0sQb3Xxaj/yBMJSYZH83fvJOyQ8sfBII4Dg8ZB2bWTQaO0XBTmToQos5/GxSPYd9o80ay4XDbW1vnG6kcqXnTrPPjE31ehpOv0HioC8HcAqC8c1U9u+60jtjjT7JV59rEOhQPouB/RhrLR2V+FHNRVBIJcwtocnbWs4g2JAmQ3xS+8xLmDWp9bs47kyDpZ+Qe2qtwxqWhn+mCmnB1v7n5vvvHUwVrkAAP74dg7PpI8k6NsZ8ktHBfbogz287jhqKi1Is68zNDH5rHKLX7t9n9+LyoA+kUWLg3vyT3koo+9bdk5JLDfjkUCkRMhx+vK91rvUlRioBZegtSjMxkb/3cL9a3K0cn+iHhlm//nFaai5SrphHyCF/LqkGfOGQ8++QAIyy8cDwUyv/XVoScgehiBXGjKa+EdFMuTyhP2kc5/i0QYvZlOjKucwR7dO6xzXhPavcQ+y0qhPJiMPcJmZBfq5StRoEswWkPZ0plnawtSH+AQ4SaNWTMSnm9rGo+IXVfOyGmxEgURq3pjz66PXxZ6fyEQKrOX5TNvhQDON/cTxA5kgppGv18I+oa+5ORfzTstaCAiu/FWb26Ugv03yShFq7LXMQ94eOG+iCPNGoWwJ1J7Asm2aDBZmX6cQgTCJIKj7KNd9JAqesId5wOlEUbV0LoYSxpmvPToPc7e268rPOQLYDDj7QapbtWm7+koyPv/TSyYV6nc3cexWqSUmUzitxRnXnMP+URhfMHJTEzh2hLS5IQ1GjuS+NEg7ZaFmLbelSjxzJgU7P/NPUN1Vp13bbaBj2R2JrOKDaeIZSpg4Bhlh674aQD7bApZWm+sKNlU6gcEQpvuLdenKXKjB+Wt35sWpzHRrpfFYEmwUPyiSFiKtaZohDIRNqQeR3Ad7Ort7jkVEf2kW1lpnGA3gk2VZrg1AGfKKm4aT09ojPPzh6ae4mqy73jm9lkYZZpOzOpV4OBabqm8039NIQLf3addPeRi9HeEH0U9vcRm4foQ3a0GwDP5q7a1rR/5fFcrBCHVOlmQRm9oCi4auFruMyPDLjqMKICCiub7P+PolvVzuplfU3FBZNOsgxSmt45JA/CJEeJoZhBSuR5hAmcJ0eB5SW+nQFG1NVNLnG758erjLZTgec6DQKYRpWDPah0P0dfL7+GdAvk/hi8FuZR2y0mgLnXinBlH1kJzhn9i8L5R4DC8p4R01YPetdcps3EjvqqfIg61iSDyLs/fppzkWGVsFThUchmrcVUvGytS3AQbIjQEvy+Dm6uXC6qzinl9Reovk2iF0CZzDQayP1GMSGUv+6JyAGTixtyHBCWjbWBEL4T+8EReLOvDUzL57XATkSc6Bz6+VovCaje1idZD1CCTg0ikNbtaGVIJw9sK8jkAmkeskcyxmuJtJm5GcDO9FsFScJJepuVXt++WgaoQiroeXBUw2CV6jvs2Y9bWwArgtNauXh8FCabJlPepOFB/yT43e5tKrmk/wGavGGmHflr+1t0RsdrSDuNih+zl0TaRmWM1lZqBYA6JmEHR4lzbt+ygk1iDm+ONMwkRXyFpjYnP2ouZYn1ngfGySxkQzNIYladQsdoV3s0ogPWKjCR6MQre5d7pDJQzU1WsTqDrnTv2/+L2k2QNUsGFyHxAlKOHHzoDw8/qDVE7oulUOvUU4MQxOYEJu/pdA80M5VLU74sdnF+2fCs17aWkk2mFClrJCAlW3G/JFwYOGAAAA", "h50": "data:image/webp;base64,UklGRuIFAABXRUJQVlA4INYFAABwGgCdASpgAGAAPpE8l0glo6IhMPlMsLASCWMAybx6yoa0/JQCXaN9hg8u4DGOya1cvfJg4VNXtQR2lxv1dgPCPHrloSoWYuEGm/QyNXvr6xDq9cTA6vpssd+e4OmtRTbUtuoQcJTQ2kMzrWfkjmL1dfWJs6SvI/6cqTrRXwZ2VIDh9jYHHma2F7tAHUvSPxsL3517tMbVUEzmVqF836vFWuiUqymkMB7GWreCa1NCmX9e4EcsMEqfXkjP7rwUnBeKZSxiG+9v57I/0Yec90uS2dbUo/gRKe0tOkMIAP75F8T1vpdt3lT9I7cHUrvwB5r7/LR/jWszqpbBMfmp11Q41928evfeFgIYzGahxGp37AN5ZLfPgOl1wA7PwHkhAfNO5C6zAUDmYVjm0mK2cB8cRgbVb1IJbRP4VjvkAwuFldVK2wSW9eBWzKet6y9caem5MKnarX8WtdrMG+SyreYr9d9SvJGGhD6P6qPoP8oVJBT/899meB9VAnOV9M1GZtGiorCOzB06ZXyaG+zi+Mk3gFF730aRhZIZO+Ow5UA5UrGIF98ASyRGDN80VMW1WjhVsPV5YeJPzcYMqTCFyX5a7xXKj3KbdlgqudXaeee3/d8yx9clSlr43O0TL57EZYf4rkp2ShbYO9HSrJfx5wZVjANq2p8S9n/ELQip9obHnzCiNhnkHuBtp2+duRM0vExlXWTUbFtsD+P3ggoemmgHwxDcNKw39G3u/f5YQ1bwoyLSTuINj0dRTWefZrX61lXC2M4ILfz4rkvJ4AWRZe73lUZ/WE0dIBWtguDdh3KlLxnmVjsLDCDVpNcIy1yYr4owz806JL429gtOAAEhZaTYd8iclIi7dinSVoGhRgO7RF+vPN9ClF5u3I6OKesd67XTq92P63CofGqCfogSzERmatBJlp4J1D9TZcVpATkA5ctzyJ0qlHwSmdb++FrYmote2Xbkct2LOux1QZ+b1jy+SE4kUbnNC9HxKKL9zKTHGBeDj+zoGFFEk7+waq5YMOaqE0ZUdeT+z5RuZTDS8F2D/X03Vs5l8gsm9GBhnTSz6ctAaJypIdgEVK7V6OsZRrAj8rxy/vcg0Ar0FFdqH4aXFWVhIYWLP6ISeK5e6WJu6bE9st6ZWtFRymPBNq37x7Y6swtUn+/5CPX/qeFcW1vTgccrkK/pC5BdyCkdLIJxpNpgy0Iw7MYCs72+VGfwWuuk1RsqmnG22fzd+HnYip4nlW0M1//AYIQGplEernpaAFIbdvcC4G/OR+dTvrvWzMJmMGhp9Z46R8/juXxd0FQylY9M4AE7pulOrwMTMobERdRaoVDCsFlOVsH736lW5L+071RBcXZTJmkVntoCGYZlrkL9i65FLoSCA0EwOrHQvkBg55Guzi7vY2Ibe91i+dP4qMuXVye5LMTaQz7+BmmYw24A0oG09IXcMj6IbqGrBwcbi9VlIMYFtSGYqNSEB2JGtNlqXUCYWebENE1d03igkFD+QZFBMH+37Hqyw19qQId9qi+5LGF6JeXFv4suSQSSAc7YORLUBUnYfCdkK187YmPVU7xnu2wuPHzc+C6v2qf3ASJyTgRYINH34jku+TyGmCbBl8rtKGdQsjcKhHX7avb/4buk1SqZ5ZRwWIYjVBzRkdVUtcqkcoKu8c6VysHrpJvN8Gz7gBbKavMKaCFAn1INclFu/4hY0KJ1NivfiQL8wzZPr5yTDX0CqdCWIj8nCeDOmY9vBTfLbltK48aJbNU0Gf2tD+KEmqeVWtQvI5HbtdiBhYHz8R12H3yE4muKNM0R7O+hQB9X/wb+3oXMKzKiG/BMfriNRuZ4MykjaOx3SvMgB/9WOi68oegl3cYYWazj5UMIiF6b+BPC9KCD315qzMVMLaXf8SJPh8dlaocUwdILqJNKuvSc/Skp3T3val20WCebDXf8TsfMc4KAPJHn82SrYVLp7tTNMdcPyykjBhjYnw6NXvSK7He3EGnYApQswAA=", "h70": "data:image/webp;base64,UklGRhgFAABXRUJQVlA4IAwFAAAQGQCdASpgAGAAPpU+mkkloyKhKrQNqLASiWMAyNI6XH7Elw0bJtmV9Pm3XKy5vtrOZfx6MhqJbxmuwk4j1w4tWzDZln2c/UuTFGt0bdRd0hpXE2Y/0sIRPunV+ex9vFdbSNv+UekCSiKNvjzwr/PPyUnLNke0FDJNnMr9vv1+T++AyYHyDkrgFZWWoVVaGWHy/hBK8e71pwa9pLI04Ws261td1LGTC4KJJC/ZyweYirlXzrHliSVYv1BMBvvfH3xj0261vtldmBSCxOk9yyctIAD+9/yygkGmdTiQDblPgrwQEiNNmDGMLqfQkMZkcXADmNrJLqeGZDIZGfiJMIpsqEr8AsKb+8pBcXwCEwBda6TyHfUGsLZwtBKxHZuu9CW3kZ6BaBl93930wLP44iFS03BBACai4ult8MpKbTgEeuZ7skbGMJqs3XFIG9+MEe8aMuDIPiq1jAsLoLnbb0J2MSaH6KfQg37ju1j9EQuh0m+8TEvdtRATf78A3tzeJ94lvYQRieo5Af0hfIs78xizseTKqXBLqV2I1SHBj8LMtXOzVGN8IPcbgMSKLXQRn6Nv64MIvMVtdHqkZShNLFmGleuKWd3xiKmi+hvHI8oOpXIeXix2RavF0jIzGbvm1oAjkIRmYnouhaaRsXJamnTUu8L2XK04vsLjmIwb+Xk+lJgcovbo5D29kwM4PQ9hKr9dS6ZkN7IXjDG1Ffqd84/3YXLermQIaZfW+YIKdEA+tFQJGZBILmPd8FgbNI/jWT9O8y3kgxNRr02iG5rK4opcaxPZNNlbCQuO04IvxQtgxxGv9QCVCsxUXYGD9hBZgZtPid93Zr0DfHbPcyNmVkvxBFD2kzEfv56X+g2Ri8znf7Tw3sbDxv50xUQtHA/JH9Vi+Gaj/xYIBT3KpaZ2V1svHaNB8MlehMKrhvKOlCmDwoyJRuvTMna/FZLEfLFwSxegYe0Ms199omftPl2i9AUQVVg5gc4LjYYkkFWj9u0QBYOhS5oydSWEQwlFOwWXG3rC2Iv405uJQCGAiiig4vtkpXWmpdgbUTcCB6UmI5fqIpKrp7bVEkg1PB59yuzO0nFfpG2J1J4wlftiL0rP+9v13htpl0triDoGQBZhTkIZgVNzKjrdPlIVv+GMKuMiOxQgGgOCFx5cnwukdPKvj533mMviaBtf1c1cK/UHIBjCXOBhhkuQy2aW3GrzvOQt7dx/Hxl019QW1CRXyvVnz8YGX1b8CDt7MCNS9UO5UVsP5OKYID8z9ffTtB6e4HWUglN/lejwn12uWQJ4YFqK7b1R9Lt78cjwdCBZAN5HlK9VSjwDQvnGTln+mQcuojS2/Dkj+0Q/beKWRK+r4IzT0QQxgJxZfjOK4+xIf8mpsGulSJmzg5FAPWAogcvoins7BTlt/tqzYPZ0YedMuqgGt5OWHUxDB3r+JTGkVSxOLQTP7p5D8c2pxBkJW9DM5/7wh0wC0uDPHwJancb7zTCQw/8F7rjR9eHjd3oCwgPb6kJb58bKlda6QQ4qUxQ0rEqmcNwL2+axi1OQ7U/1UjPYHmbKnLm8lBZH+ai+gbXbDadaS3LgjEh+vuTmF1BQc6hQcOZgJEuTzSBbBm754fWfN0epInijg3VMSgiGjDRAAv8erKqcvc98bdMs5h1zHfywIu4Cl4jxxZQLLHP1eakhR7PiTkF+ANmEVz5D6fIN9AWVzoWYJ+fK4ZCH7XvIAA==", "teenM": "data:image/webp;base64,UklGRrQEAABXRUJQVlA4IKgEAAAQGACdASpgAGAAPo08mEglI6KhMrbcQKARiWMAy9i9TRUAIuF+QMxr00cTKtWnd+eNjF+2ClI19cEr75A/wj4DdigVE1MZLxTAOiG7wVsWnSZF90LBMPfpuY9RvKLyhx1ULW3x/OVaPhUMFCQOdJZEuS7LPNaPpTPhMU241xCTw7lRN+RcguXRkp+ZY2CdyBzob/ERz5DYJG/1/Q2htd+qXiIJySbGrkKaW7uYlJTm/wo3asxTfIsnTIrCAKcR3gb4W0cZToor0UAA/viujeL7YJ1yiM2rmuNXx52hPm/O2wofX7bT85oWLHwKls9VGon2PhnjGY3/FG/P9f5Ru3APQGwi8urzCNdqE5Z0eRVLcdwTdHuNNC+gjt1jddWQxJqXse5xRLTPOij6vwxX3XvMze03CB0TWHpd6simQulkFKWjJVlj8OOBpmM/8vOtrEl62HWiJRRi1jcf+HrdR00exTkr6dHYwg7gB980KhdCDlbp0PoI1ANYCP3B86zBnDJERDxtmgRwhyxlyw7wlWxH1eDD7jjxhC3d/1QgFJ5GhYys2UT0tQu5yRHJ6iQaY1S3My1KZbLGCEuLPJWqUESQKWTIK646GSMZZ357M1wxaibQOT56sc7usrGexVmOVa6HjymodDwQwcK9rZUWQ66FBjaXab8K/An3ScvHSI4NagfV47r/M8axE7IKV+F2+DfHIQUpK34zpNWH8LcyjmBhUj09zqwfEt9Dq/e8uwbYyMrcg07Ms8e+ZIh/KmOyoAHEY910q3cSNFR5Z1gZQqkxK99SUAZD3dHd8Xj7i5D14vy7AFOLI0xEHyYl4nuhliqADRH/R62/yb5UXpFXG7EtJA7Y9uqcKXb4Xh6PDKte2DShjvQvF/ucVC565vmMTqPgWRaKocKSoMLVYS5ZDnGRa5ItuB5uscARKyRO4ZQoa1Bd5b5LUo5XI+oc+bOhZYwD+zTKmaqc92qCZJwkgvyXL0BbKDGvO5b55kLGer9kgJp433+hMxn1JO4S9Ztfxqbr8xm98ol9nhJT/Vy4s2mgQ1ho1DTDD+h+//MLGNya96u1tfEVH7ujtnTTPFh+3bHmJ5ecHH3yKduKjxUGxscCTQfSs/F9G9QCp3eJ04q+mDJCNer3tx4vyWDJMD1UKssjOZNa4u0F6/jbwYOQIu2e9JJVbxgeLEqGuveLEcPhgk3r7RyXFdUT5qXHhF9gbatEFpYQNE8/5I71QhwJUXEWpGw+7XyXr6mivKk8DcR6nduoHBX9hFv9amlrs80RF8VMllX0UPRrrIiG0CMswumn+LWmwe55Ft9s7i5FJn1eZhgoZFSrclmf3mtTqLZSG20IxsDg21EXt3DSwRQP6KP2OXusLfen8rwz/yQU2Gu2UWxbrQoYjsyo9TwTe5Tp97qb/wrSnCPVD3JAh7V/8H5fqfW14r8QDHY+fCLs5T3EOq6mC1wmhwp3qeL7Jqww2BFrMQM9BdBVpn+H8AFlCYssuzxWwwI5eT745gtJgmUk2XVocdWSoG1DTDZ9dxIvHgdijqliM/pdlWy4HnBdUkh04U4PYXJcJGy2uPWMttE6yuAL93+uAAAA", "teenF": "data:image/webp;base64,UklGRqgFAABXRUJQVlA4IJwFAADwHACdASpgAGAAPo06l0glI6IhNHZNiKARiWMAxyi4iEC4c8c3oO+nzWhZ2mbSA7uXtp9Wl1C/5BGdAZuFLjmx7Td3D4yAGZ333lhUSecMXyFw19mUuGtttZBT5CrK4G0vlmJihnZY6U1YVYbXp8gIr/IcbuxazlA/V3uOw8W1RSMxnJDA/XfcTNbbhCn+RfrhyH9sFBRyyRLGU+XmRLdEd0QH99bEK5HAAqgkTZpBXdoB3DWKufBlHKhHKJAutqif+2IwngSIony0Nb1Ma/nz88749bkdwZqLTRlzDj9s4z2+WTomzZPEl+TBww3yewAA/vkXxN7TOr9tjDZX+WNNFlFPVCU2WEs2JKjqP7G4Ctz7a4iXyvSRmRpMn2scZIcjQ8nPheYzQ3MBi5sORlM3luI8Bfz4a7JPMLKZNRuyJdhT0XztD/BReCFp6vZWgwbyHoK0/e8B56aEkHIRqPzQTENqnjn0LiKXBRWGRzgqPN7qi08fEnlgmInXx/PnwxGXX0GBldCcDL7kCrmlTYVQSdf5BGa2dg7QcoylPbRrx4j089hFlTUDtxL8q1mCdL3vjs3AaLdTcux4mftenm7NMYSp4h50HoWaYc4kCLvHwz2wzKXNfRn/6TByoklqEuihJpECnvQh4ZMscugtfGvWDdFHHpitM6ExRuNMHjDnB+GTgutAMXrIo3dQUCT5ZobzCO9poST1pIDmw3yac1D++xXfWlZl0jcnlc4nY8DZH/dfadg4zGE3ZXgBvGVbQSYbj7JB+0IKua3oe+6unLi6fg5n/Z1r29WrwqRRaqJOw4TB6xLOjGW0PTsfEzNnRBE/rWvEfC0vSfRE5Rqmrl5/o2ohIi8jCcdtLX1rSGC31NbFywUZKBHsRZIDumEIxYnkeADtS4d655IV5kfKuZfk8SyxMMmsBO+khjjY6OEdaqQL4eBFGNgPpm88ivSXjJTMi6QMZ9GO8mwcKFHZltRdaQC35m3fOEWl3ldy8KoFbrGfSBVRC8i4Scdkgh6q+k4L9Vtrg/Sm0bWD1WmsO/CaNIx8S8iAYus88JLmHTURc4YNaBW+9ixCMKinut8lfqQ+n5wTljFC0fTaU3yurgLvG4hxwy69vnjf5m/dD+rIi9Hsplaj4xrY3x0KQa6V55ZUsBBKgPW5dIEeeUfBGGs0c/xoNuSL9eCRl9vB5M/eoMHAdc3qXPtbeRNsZpZnT0S/FTzIWyqlHO1tnuP15vL80NJijcYZpoB+LgbX1ilh5s2sqSRsaOPeSj0+T/mlvwask5hRey3RrZciO28G5uY4r0aPKB2/zS0lCTAdRyo3N93qCJ1ecsCwBQffx/vLHj41WGzz6KWy/T9bwV4o+QsilCIyFEnVBc9oVbu7/NCVlQszHZb9V27K0UrXqwr68lWE4rraCP8UZ5q8GCVkaTyLyOmffIQTwO/IsF728Gmb/YvV/V5lCyOBD8A3l0Cg6uhfG1iAxf0OlmroUt5veLVYqg1L2roD+3d1FFgt5x37pj3Tr5upJAhdiB2g/48EECS7V5wl2KnzVWt0YhXQnMpCoVhQVlM4WsWpS3yl9MCYc+MyF2OD+MZcYT4wz6UY5CNajaSyi7zn99z42FwhgBeXN4nbKMeVUYHhB4EQTU2xth0Yjz1AFo8ZOhGrG4WQOC0S5knUgvhsVulvznvElA9ABayvEStRpdldaVEXWS1sHtqXMvq6ijrIeuPEcwpP6SNNsRikwWUke+74qJJWxIG675ryRmUTE3Y4iL4tg8LaxO096t6uh5lBFPAqFBBU1X5QgaxQPl0YarA5BQooAj42RG14MsYGTeMcoz2ldzSceEv5jBxVtl+XEanSXRdNngNOG83XaDqTiuMK3wfU02RYVpKXdepeKCXYGHBg1BkX+rRPTLm4VvmJgAAAAA==", "kid8": "data:image/webp;base64,UklGRmIFAABXRUJQVlA4IFYFAABQGgCdASpgAGAAPpU+mkkloyIhLjENmLASiUAZdEcbp9TSwkNu3w55ZvXd+PmtEbtM2jl39zjm3K3m+e8/Vv14kiGnRlijn5jaPQdIJX2+LXNVdobh2FEeX/D84VG+lVo8CCCKKYyOcbbubYt/qJgv7sW2r3dtn+bTvlF4XS20RcKRBOcTLXgs06fKUHy6+RQfqobP25gesLN8EoATH4YQ2H5Mj7aTLFH/0H1Ye3koSlA/4r+QqDMCbcDvTm8/wUmf9qS+1C/77sVAr43sk5U6uEwWrh/R+a4gZkAA/vgT6NCDFO6E5gW/DHfzP3VtpzVvmm6bmvm0FhoaFnRJbV3l2P0yjOcT6KpGYQsvaCFIzfngnubqOCktNBRAy5lfbztMw/iz5zdIG3rZhqtDfmRovNZEYPjeN1tKAhtbS2IGWAbswThj/FaPHtmMaa79NbJq6WSeyKRktFjfpvpglM/mGmAlkWFGf2bRL9mui8cNDrH0xUQ6Igyor8am/rpoNssjcdkgU3/tLg5iqa09Qu9AacOHDYAs5nFBxZrAfwWOqERbihNHuy35Q19eecSKyxvmTurw0GaTquehQ4CAIZ/o4yqZ6MHigs4UL2i7mY9IWVsNDvvFCcJ4sh/iy4T+WCq6AwpKCZNLkIZHwCUy/Tnz9XENxfh3ZkmaoLUqRUvDLMJPGu5M2ZY6WQudnRw1RkNzJ9kNDSyyWWkGHvXyMh1+7d5KH3/7LVppSQBCzTAEdp2wkGBPHoaDICL9H0E2kBXF/EY8XYihrnYj79xmNYrwoydy8/0rSEFk3xJfx1Uu45AzaqpvY2d3s27gm6ZsRKRf4t9u4RfU9IMDaMZdJeZlIFTajR4Ac8A3FGsf2q/80URDHoIzjlD6ZV+/6xr/c/rgZCvZoDP0Wm+CzPumi48837d19F+j7pWsKWxlTukjvigRFa0sS3FAP2r4nwJOctiRDrYhd04E3122MBuY9vmxj0PVogl0W971ksChmFY6Pu8GhQoKZudKDZa/tbADm6jE4j/0WOkG5WND5cRI1AF5M3oaB50EJeVgSLRdEI4ZBkHr4c2Dg+2Vn9fkznfqD8BI4VETVYDiqGOQoiHb3oU+Tr2Ni6X24T72wI9VC1+lLOEWtOdFy0Bop6NQFdkIbyDn83T+bZ/J2CECWAjqOgGshtVxzFAo3ImEKfVtBRd6kHQwo8+ouBXrI9EyIEJZnTQv99570da8PBkgsDykwiaJG2LNnsyazyxtOHV58H96IPVldcogAlU4zvSh+uIbdjTZVntvo2SUIilrz36LUKRjNrZQKoLNctEI6dqru3AdNyNRT+vmVQlkwTYMxwOrlFJfODy9OKZAkQ2lZHvQoYT/kFpNjiGqCYH6XueY0g6Q0gMmBnqu+YNfQPdyfrGfEvk4y286o6kjfWoyFDYCxIWQKGclJgzYPDxt3x34evcsCZP2aCx17N+5HbkhGkOvPV1fBkGskypbaUS+XaM9eVmcMADYKy8gY2ZJ3y5RKfkqUMehpmn7ASvP7YUGMk1rj0br63pVgS8Hay01EMswMVmVnjXa8IY+3mRbpPQC8SxsbCeXGfsP7BIwLyjng06b2rbBoy0kUx+QQIWDwmWLaf40pNZ3kB3mNBAIslFhCmDDXxnxXm+T5oAVaZIvmo1szkfKXMHKpmM7vs+l47f0CErJBZC0UH13xg4FL31j1XFL2b3FYKCh0sl72T4GnDofjnGwKCYnXOQdRctvAyeDMd4N+wbwh1Ay/oDuZ5dWcaYOUAToEFC0QU+ySyiUr2jPGsRrUla8oiY3JHuXOWd42gizXjsLgAAA", "kid4": "data:image/webp;base64,UklGRk4HAABXRUJQVlA4IEIHAABQIACdASpgAGAAPoU4l0glI6IhM5UfaKAQiWMAwYgziTRdfYPez5g/m0lU4/aD3w3NSd+siGu+VrUL6XK2gEeOhUuy4qmPm5SGD0Pzn1a0lELFzuPxfRI+i6hs4o7ymkzvgD9VhcjKf3x5jZZvKlHP70m+XOZoNwesgbJ0Z9/bJajoU/NcYe+WCLfxuevzKc5ui5pSmKSH86va/9766HCuyNxZ769p8JLcWQEeHyjKNDvdSjTvF22i445KH1lSnM0VN6agox0H4G/99PD5q+///LyQpo+EwddRaD1d0jxeohzHBAmzLJXLP2QD5p7LQDluYLXH3u7FvKHrC8bjGMreH4B4c/4kLn2J7AAA/vx3fdmvx1+rzSpeztP7AecG5klxL5qiagVM67m9H0Sk5g1y7b5366p6tmR6UgBuD08R79cOaQSuC2xoK0vVUBopbmshj0R9XUQvGUu6l9f+SXKMui+8qEU8KPbR+MCpqBdiC3t05PtmH3uIRcR+APyg4pssAqHmsvM/wv8B89qfPVDz7n/oAnQIhn8csjmcptDTZQSr2DXCoRpSL1x+hve23T/8SqBrRhQrRDb3j8xEfc2AiapdxvV3wCY12tkpMg/O3OhnR57hEdZ8h5zaFziVRT+jiutAIYyhxXDHcphrfyNYEo/yICiXu2TGAzv/S8WsA9SHeoaTpg9IP0l6B4ISWqIfaW8KcwpE+HUacai0uJIdQJEuDJx+/ovm8w31YimLK8Ch/gJaE0ZUAdbjKWPjgri+zqFXJI+KC12bx4/+KQqazJQo58TXtxrhbq/a4y+EJ3p+MuqDB0JyHiL2aNQUvi/QHzPFD8yXvcsS66l5ava4RYHjQUfogk5jEs7zkWTm+S9hyu4SiIvBzLAQfULnL/8tJusLf+pNSDgdBuGWogvF98iFtGfSnOKxkNtcsN1Ly9i0bPCtrkJZiLB3dE7aaqC8HNwncy0tPgUQNXOmPHS3I9ZLgKSNQiP9RSBgIu5RLMAShjUmnPf6tGwW4uReag2QQprkmXfE8LI42SLhNOIgp+X835QAfVQDu8h9j0F7MH//J3oVT+vnLGwhu57EdK128SplU1Cux7h15LnnP3bMSSR8A9BdE+npT16r79Kx0GAJi7haiIGbWZF/GL8JuJ861d41G7pmi+o9a/4D9InF9gzx/y24m0vqSCnXbYCRb3lJOJE+B4zVUs4SCMtvlCSBnvtfVC3jWmGeIVUEcewFfp3sWc5+twJZRMNk+viRsM1fk3VtlSqHGODB/Md0B0uN5v4txqKBKBsJ/vBypKdQG9rmoKq9U3LiS86bofBTliA+/AWdnVXI/9MLd/D4lKPYVSh9lMi+6xokoaTtc3r+uACTXBKKytKPjSJgyluFW2p+QTdyK9e+YzQ97L0HfNC0BX3BlP6b99szg08JrSV5p/7wIuBRajvyzRu893fvky04nFs7TBhEiY7IPUG77PF2T16DCDnlGF8B8+x7yAPrNZOHnqPio0YWXQERRRU2ubKTMXGqY0jp2cWhTaZ0a1+Z0mt0W60zCbWOQHDkgW7ylMG6RsMhzQVocWy8lP6NlRXo6NMfD0XzaDiRBIMtASgumEpL7QNUWSGfQ/N0m9wClxck5j/PcxQXOAjaV2vCCiSMTgWAcRRdu0fJO3P46o7ObgShjNvXKtZgPmOFbhrYGq5saAStNpn+Mcy0UyJwxJBu7D6eChLzVSYO2pIEAuq7AZaunKr7SrRU5KqmRRcoZ++4hYqdmbvH6phRA0MgHDf5k8z23wR5GG2KHwwK7vCrdjFIauaGsDWTvqk5bAp9rjSQ3N5kudhICcNPM3JjP/odjTRWGJf3tNpgCGl3vkQadKZI+vu8T1OPmKUD30f4z+UGBo/JwOom/v3kGDDomBeuSumn/X0jzlt2oh70nM+5YJnyjFxtklbiI/q286ba3WTpDzQdgwL0oeB3Uc5MxxPxKZQXgUUOLXxf0+8vDrTAQtuwd00GTMqu0uvumqConp/AsEoA3lff8u2WhcIBrymso5ycE6+C/VEz08Y648fbTpbDs2kgQ7jgSXAv8fk28Aj4MhShYnhTGoatuTCEKNzyxm1N/vf04XwlGOKb5NeUp2PlVkA/Z6Nt99ZIF0DSG4ZVpsiEeIqeDxqL255RmeKw3tCxHbpAcFQzLLpIWWoZFK8VeJ7NIZQtpShv+S/u4zxpH+rZHmc203pYhiaYoowoljqsx6o6Lx9JhOfMZwy8zbuXbHsOroUX4V/YFfZqRxioJ8tSLS8jCIH8kwqgCmLhbNIXuWll7s2rnQ/xaTLfRVPteeCKhNQqrbHhdvSDJ3aIIomeAgAOi9v1lcu65aQ3Lqe7ztunt42rXtV/06sbhVG2sXGMEVMr60xzh9x/KBrB5OKT4uuzaDbKNuXkDvButdin75sFE2GvJVhUS4WYN5AaPYayh5D34JwlhH9i4130fnmOpWgZH7OiRoskTAAA", "baby": "data:image/webp;base64,UklGRpAEAABXRUJQVlA4IIQEAABwGQCdASpgAGAAPpU8mEgloyIhMdQMeLASiWUAy9joCoa47DNubd3L108c8v4O8Nrt4MFAf7tBzFMpefwJUhgoYdcD8rjFT0GvDC/pOP3DQ5iDVA90lLraoL/s7BGJ3FLYAC90qbG24sSBmuEAshwc0j0PE7XFHm68mQaXPniZ20GvZ5N34aCaXVF2sBqARwoIrqpnPNIMaiPS7XGh6f92NOSp+X0wFC4ab9PwK8ey2TowCDkYMyFPlB6H5r6KZFiT/qUlQ8gcutKclJ4DOJE96nA8AAD++IsbYUZq/cDnrrMUZaPKXMp6km3bT1D0tOotzmEp01kQVGi5Fz6YXV3YN2JgvGyp5fDVkHXJblZ98l+hR2UzMVTn80oR+CRfzlXsdwiOmbawhXeB6HkXFbmx65UUHWOPgQ9P4v8zM73Mko+9YDuUhJ8j1uzCADHm6IBD3BjCAxY79fY6QG2JrSf+kaX2yRlj+3DGHDjmBOl1h/Mlscx4MVcmjtQdc6Yr1/GbzwU3xiwd1SY496UT/bzcotTA5aD9KKM6roNM9N82jIMB61Enu0HNeyL92WZdWfkJKq+g3qlefTIQD/DQpUwEhFc+Bb2d0f+GsH30zEf3MghEatLPqqD01kR99AJ+UGI9nB/n/QFYhTGZpC1raM+fc7ivAOR/gfl041mi2o/cv/I3OoH0w5YCtOLSO+FO1L2FpxaYzVYcJerKvDGCUEdrq8d4ikBk+okn5AKd7iVi7UvvJoCUveJLd+BuesDBwu1riZrveBXoD2CuzPm9ZSYqN2oNIwIqrBq7jaOOESdnV/iukDh6tqrO6qbuK9PiNiY8NJAgPrQ7X8bCL5P0kjMsVJZaNXgXRW74lP+d6fXnuNK3yCg/1Z6ZSZtFhbiHF20hGOtRSWakmP0HangbyZvMiz/3pA3idJskWwY3+l6nnCYQVgWGaqK4q/xJpnjC7mxkCLMrlnyBxAKvrhEJ5ZjCJy52YlnZIMHGW8Ub5AXB3oQFlwVVy3vqbWNP/cvXsiL3D583FZJ5pFVMnQI8VijUekgYc+Xmwt/ibyFzaaFDt41FnhnmrFedzTT6mAMOOx407Gg2VOnQHAN7xCQKoeyDNesiPVsE2NGovq3JKMQyPBxlCsCreBW0tpF8iXYNsHJJzecEVhsNVJ4r6ZQI3LG5ddCnyi8fwsz3xPu93zYjaazY6/YHj1qF8vh9BraU8LGfp4lWdXoCAj60Ez6e/3swb/0LioCZa1R23lSUwqschhrIpUROls8nCF4t808hTGOlRrIeKSHRjoQ4/mTnhsZ3fq+aTf5kMjRGsFDpXvV9XZtazMUpD13d4yBad8Dr5vezBSYQ7gx1jzYbSJ22oayY880w/MIAeKJ/m1ak5QnlKM8FctW6/kl3lozdXDjrx0/HyBL6Mb8mXwDvxyryBDi5VlssrGa7gEbjBOgEGw14B6Z1fKkOwALTPwuaxOIEKaLbKk6jUw1lIw+V3uz5IOxm7Q87T5EuuheBMbEyw0fOxyocSQpxE+ZKVJKY1Ogq3HwCAAAA"};const im=(k,c)=>`<img src="${AV[k]}" alt="" class="${c}" width="96" height="96">`;const PIC={'18–39':im('h30','pimg'),'40–64':im('h50','pimg'),'65+':im('h70','pimg'),'12–17':im('teenM','pimg'),'6–11':im('kid8','pimg'),'3–5':im('kid4','pimg'),'0–2':im('baby','pimg')};
+$('people').innerHTML=GROUPS.map(([g,rows])=>`<div class="pg"><div class="pgh"><h3>${g}</h3>${rows[0].length>2&&rows[0][2]!=null?`<span><i class="pe" aria-hidden="true">${im(g==='Adultos'?'h30':'teenM','peimg')}</i>${g==='Adultos'?'Hombres':'Varones'}</span><span><i class="pe" aria-hidden="true">${im(g==='Adultos'?'m30':'teenF','peimg')}</i>Mujeres</span>`:''}</div>${rows.map(r=>r.length>2&&r[2]!=null?`<div class="prow"><div class="pl"><i class="pi" aria-hidden="true">${PIC[r[0]]||""}</i><span><b>${r[0]}</b><small>años</small></span></div>${ctr(r[1])}${ctr(r[2])}</div>`:`<div class="prow one"><div class="pl"><i class="pi" aria-hidden="true">${PIC[r[0]]||""}</i><span><b>${r[0]}</b><small>${r[3]||'años · factor '+fmt(cats[r[1]][1])}</small></span></div>${ctr(r[1])}</div>`).join('')}</div>`).join('');
+const PRESETS={h4:[0,0,0,0,0,4,0,0,0,0,0],h8:[0,0,0,0,0,8,0,0,0,0,0],h12:[0,0,0,0,0,12,0,0,0,0,0],vaciar:[0,0,0,0,0,0,0,0,0,0,0]};
+document.querySelector('.presets').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;counts=[...PRESETS[b.dataset.p]];calc()});
+$('people').addEventListener('input',e=>{let t=e.target;if(!t.classList.contains('cnt'))return;counts[+t.dataset.i]=Math.min(99,Math.max(0,Math.floor(Number(t.value)||0)));calc()});
+$('people').addEventListener('focusin',e=>{if(e.target.classList.contains('cnt'))e.target.select()});
+renderCatalog();
+$('people').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let i=+b.dataset.i;counts[i]=Math.min(99,Math.max(0,counts[i]+ +b.dataset.d));calc()});
+function save(){try{localStorage.setItem('asadoPlannerV1',JSON.stringify({counts,prices,split,fields:Object.fromEntries(ids.map(id=>[id,$(id).type==='checkbox'?yes(id):$(id).value]))}))}catch(e){}}
+try{let s=JSON.parse(localStorage.getItem('asadoPlannerV1'));if(s){if(Array.isArray(s.counts)&&s.counts.length===cats.length&&localStorage.getItem('asadoZero1'))counts=s.counts;prices=s.prices||{};split=s.split??null;for(let id of ids)if(s.fields&&id in s.fields){if($(id).type==='checkbox')$(id).checked=s.fields[id];else $(id).value=s.fields[id]}}}catch(e){}
+try{localStorage.setItem('asadoZero1','1')}catch(e){}
+// Botones segmentados sobre los select originales
+document.querySelectorAll('.seg[data-for]').forEach(seg=>{let sel=$(seg.dataset.for);seg.innerHTML=[...sel.options].map(o=>`<button type="button" data-v="${o.value}">${o.text}</button>`).join('');seg.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;sel.value=b.dataset.v;sel.dispatchEvent(new Event('input'))})});
+const paintRange=r=>r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%');
+function setText(id,t){if(t.startsWith('$ ')&&!RM){let el=$(id),to=Number(t.replace(/\D/g,''))||0,from=el._v??to;el._v=to;if(from===to){el.textContent=t;return}let t0=performance.now();cancelAnimationFrame(el._r);const st=now=>{let k=Math.min(1,(now-t0)/450),e=1-Math.pow(1-k,3);el.textContent=money(from+(to-from)*e);if(k<1)el._r=requestAnimationFrame(st)};el._r=requestAnimationFrame(st);el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');return}let el=$(id);if(el.textContent!==t){el.textContent=t;el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}}
+
+// ---- Menús especiales ----
+document.querySelector('.spec').addEventListener('click',e=>{let b=e.target.closest('button[data-s]');if(!b)return;spec[b.dataset.s]=Math.min(99,Math.max(0,spec[b.dataset.s]+ +b.dataset.d));store('asadoSpec',spec);calc()});
+document.querySelector('.spec').addEventListener('input',e=>{let t=e.target;if(!t.dataset.s)return;spec[t.dataset.s]=Math.min(99,Math.max(0,Math.floor(Number(t.value)||0)));store('asadoSpec',spec);calc()});
+// ---- Cronograma del fuego ----
+function renderFire(raw){let [hh,mm]=($('eatAt').value||'13:30').split(':').map(Number),eat=hh*60+mm,ev=[],sel2=Object.values(CI).filter(x=>isOn(x.id)&&COOK[x.id]);
+ if(spec.veg>0)sel2.push({id:'veg',n:'Vegetales a la parrilla'});if(yes('kidsMenu')&&(counts[1]+counts[2]))sel2.push({id:'hb',n:'Hamburguesas'});
+ const ck=x=>x.id==='veg'?[20,'cortados en rodajas, con aceite y sal']:x.id==='hb'?[15,'fuego medio, 7 minutos por lado']:COOK[x.id];
+ if(!sel2.length){$('timeline').innerHTML='<li class="muted">Elegí qué se come para armar el cronograma.</li>';$('fireMeta').textContent='';return}
+ let mx=Math.max(...sel2.map(x=>ck(x)[0])),start=eat-mx-40,coal=raw>0?Math.ceil(raw*.8+1):3;
+ ev.push([start,'Prender el fuego','Con unos '+coal+' kg de carbón. Las brasas tardan cerca de 40 minutos en estar listas.','fire']);
+ if(mx>70)ev.push([start+90,'Sumar carbón al costado','Así tenés brasa de reposición para lo que queda.','fire']);
+ sel2.forEach(x=>{let [t,d]=ck(x);ev.push([eat-t,'Poner '+x.n.toLowerCase(),d+' ('+t+' min).','meat'])});
+ if(isOn('picada'))ev.push([eat-60,'Servir la picada','Para que nadie ronde la parrilla con hambre.','food']);
+ let cas=Object.values(CI).filter(x=>isOn(x.id)&&x.c&&how[x.id]==='casero'&&x.g!=='post'&&x.id!=='picada'&&x.id!=='morrones');
+ if(cas.length)ev.push([eat-150,'Preparar lo casero',cas.map(x=>x.n).join(', ')+'. La ensalada rusa necesita enfriar.','food']);
+ if(isOn('flan')&&how.flan==='casero')ev.push([start-1440,'El día anterior: hacer el flan','Necesita varias horas de heladera.','food']);
+ ev.push([eat,'¡A comer!','Sacá todo de la parrilla y a la mesa.','eat']);
+ ev.sort((a,b)=>a[0]-b[0]);const hm=t=>{let d=((t%1440)+1440)%1440;return String(Math.floor(d/60)).padStart(2,'0')+':'+String(d%60).padStart(2,'0')};
+ $('timeline').innerHTML=ev.map(e=>`<li class="${e[3]}"><time>${e[0]<eat-1000?'<span class="vis">Víspera</span>':hm(e[0])}</time><div><b>${e[1]}</b><small>${e[2]}</small></div></li>`).join('');
+ $('fireMeta').textContent='prender a las '+hm(start)}
+// ---- Confirmaciones ----
+let gst='si';const clean=t=>String(t||'').replace(/[|\n\r]/g,' ').trim().slice(0,80),gi=id=>Math.max(0,Math.min(30,Math.floor(Number($(id).value)||0)));
+function rsvpObj(){return {n:clean($('gName').value)||'Invitado',st:gst,h:gi('gh'),m:gi('gm'),a:gi('ga'),k:gi('gk'),b:gi('gb'),veg:gi('gv'),cel:gi('gcel'),trae:clean($('gTrae').value)}}
+const stTxt={si:'Voy',tal:'Tal vez',no:'No puedo'};
+function rsvpText(o){let tot=o.h+o.m+o.a+o.k+o.b;return '¡Hola! '+o.n+' confirma para el asado: '+stTxt[o.st]+(o.st!=='no'?' ('+tot+(tot===1?' persona':' personas')+(o.veg?', '+o.veg+' vegetariano'+(o.veg>1?'s':''):'')+(o.cel?', '+o.cel+' celíaco'+(o.cel>1?'s':''):'')+')':'')+(o.trae?'. Llevo: '+o.trae:'')+'.\nASADO-RSVP v1|'+o.n+'|'+o.st+'|h'+o.h+'m'+o.m+'a'+o.a+'k'+o.k+'b'+o.b+'|v'+o.veg+'c'+o.cel+'|'+o.trae}
+function updG(){$('gSend').href='https://wa.me/?text='+encodeURIComponent(rsvpText(rsvpObj()));$('gSt').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===gst))}
+$('gSt').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;gst=b.dataset.v;updG()});
+$('guestForm').addEventListener('input',updG);
+async function copyTxt(t,ok){try{await navigator.clipboard.writeText(t);$('status').textContent=ok}catch(e){let a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}}
+$('gCopy').onclick=()=>copyTxt(rsvpText(rsvpObj()),'Confirmación copiada.');
+function upsert(o){let i=guests.findIndex(g=>g.n.toLowerCase()===o.n.toLowerCase());if(i>=0)guests[i]=o;else guests.push(o)}
+$('gAdd').onclick=()=>{upsert(rsvpObj());saveGuests()};
+const inv=()=>'¡Hacemos asado! Confirmá si venís y cuántos son acá: '+ART+'#confirmar';
+$('invWa').href='https://wa.me/?text='+encodeURIComponent(inv());$('invCopy').onclick=()=>copyTxt(inv(),'Invitación copiada.');
+$('pasteBtn').onclick=()=>{let re=/ASADO-RSVP v1\|([^|\n]*)\|(si|tal|no)\|h(\d+)m(\d+)a(\d+)k(\d+)b(\d+)\|v(\d+)c(\d+)\|([^\n]*)/g,mt,c=0,t=$('paste').value;while((mt=re.exec(t))){let L=x=>Math.min(30,+x);upsert({n:clean(mt[1])||'Invitado',st:mt[2],h:L(mt[3]),m:L(mt[4]),a:L(mt[5]),k:L(mt[6]),b:L(mt[7]),veg:L(mt[8]),cel:L(mt[9]),trae:clean(mt[10])});c++}
+ $('paste').value='';$('status').textContent='';saveGuests();let el=document.getElementById('toast');if(el){el.textContent=c?(c===1?'Se agregó 1 confirmación':'Se agregaron '+c+' confirmaciones'):'No encontré confirmaciones en el texto';el.classList.add('on');setTimeout(()=>el.classList.remove('on'),1800)}};
+$('glist').addEventListener('click',e=>{let b=e.target.closest('button[data-del]');if(!b)return;guests.splice(+b.dataset.del,1);saveGuests()});
+$('useList').addEventListener('change',()=>{store('asadoUseList',$('useList').checked?'1':'0');applyList()});
+try{$('useList').checked=localStorage.getItem('asadoUseList')==='1'}catch(e){}
+function saveGuests(){store('asadoGuests',guests);renderGuests();applyList()}
+function renderGuests(){let yes2=guests.filter(g=>g.st==='si'),tal=guests.filter(g=>g.st==='tal'),pp=g=>g.h+g.m+g.a+g.k+g.b;
+ $('glist').innerHTML=guests.length?'<div class="gl">'+guests.map((g,i)=>`<div class="gr ${g.st}"><span class="gs">${stTxt[g.st]}</span><div><b>${esc(g.n)}</b><small>${g.st==='no'?'no viene':pp(g)+(pp(g)===1?' persona':' personas')}${g.veg?' · '+g.veg+' veg.':''}${g.cel?' · '+g.cel+' celíaco':''}${g.trae?' · lleva '+esc(g.trae):''}</small></div><button type="button" class="ghost del" data-del="${i}" aria-label="Quitar ${esc(g.n)}">×</button></div>`).join('')+'</div>':'<p class="muted">Todavía no hay confirmaciones.</p>';
+ let tp=yes2.reduce((a,g)=>a+pp(g),0);$('glistSum').textContent=guests.length?tp+' personas confirmadas'+(tal.length?' · '+tal.reduce((a,g)=>a+pp(g),0)+' en duda':''):'';
+ $('rsvpMeta').textContent=yes2.length?tp+' confirmados':''}
+function applyList(){let on=$('useList').checked;$('listNote').hidden=!on;if(!on)return;let y=guests.filter(g=>g.st==='si'),S=k=>y.reduce((a,g)=>a+g[k],0),a=S('a'),k=S('k');
+ counts=[S('b'),Math.floor(k/2),Math.ceil(k/2),Math.ceil(a/2),Math.floor(a/2),S('h'),S('m'),0,0,0,0];spec.veg=S('veg');spec.cel=S('cel');store('asadoSpec',spec);calc()}
+function guestMode(){let gm=location.hash==='#confirmar';document.body.classList.toggle('guest',gm);if(gm){$('rsvpSec').classList.remove('adv')}else{$('rsvpSec').classList.add('adv')}if(gm){$('rsvpSec').open=true;setTimeout(()=>$('rsvpSec').scrollIntoView({behavior:'smooth'}),300)}}
+addEventListener('hashchange',guestMode);
+// ---- Precio más barato ----
+$('pmMode').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;pm=b.dataset.v;store('asadoPM',pm);calc()});
+// ---- Quién trae qué ----
+function bringPeople(){let st=new Set(bring.people);guests.filter(g=>g.st==='si').forEach(g=>st.add(g.n));return [...st]}
+function saveBring(){store('asadoBring',bring);renderBring(lastCost)}
+$('addPayer').onclick=()=>{let v=clean($('newPayer').value).slice(0,30);if(v&&!bring.people.some(p=>p.toLowerCase()===v.toLowerCase()))bring.people.push(v);$('newPayer').value='';saveBring()};
+$('newPayer').addEventListener('keydown',e=>{if(e.key==='Enter')$('addPayer').click()});
+$('payers').addEventListener('click',e=>{let b=e.target.closest('button[data-rm]');if(!b)return;let n=b.dataset.rm;bring.people=bring.people.filter(p=>p!==n);Object.keys(bring.asg).forEach(k=>{if(bring.asg[k]===n)delete bring.asg[k]});saveBring()});
+$('assign').addEventListener('change',e=>{let t=e.target;if(!t.dataset.item)return;if(t.value)bring.asg[t.dataset.item]=t.value;else delete bring.asg[t.dataset.item];saveBring()});
+let settleLines=[];
+function renderBring(cost){let ppl=bringPeople(),items=last.filter(x=>x[9]>0);
+ $('payers').innerHTML=ppl.length?ppl.map(p=>`<span class="pchip">${esc(p)}${bring.people.includes(p)?`<button type="button" data-rm="${esc(p)}" aria-label="Quitar ${esc(p)}">×</button>`:'<small>confirmado</small>'}</span>`).join(''):'<p class="muted">Agregá a las personas que ponen plata o compran cosas.</p>';
+ $('assign').innerHTML=ppl.length?items.map(x=>{let a=bring.asg[x[0]];return `<div class="asg"><span class="pn"><span class="pic">${IC[x[6]]||''}</span><span>${x[0]}<br><b>${money(x[9])}</b></span></span><select data-item="${esc(x[0])}" aria-label="Quién compra ${esc(x[0])}"><option value="">Sin asignar</option>${ppl.map(p=>`<option${a===p?' selected':''}>${esc(p)}</option>`).join('')}</select></div>`}).join(''):'';
+ settleLines=[];if(ppl.length<2){$('settle').innerHTML='<p class="muted">Con al menos dos personas te calculo quién le pasa plata a quién.</p>';return}
+ let paid=Object.fromEntries(ppl.map(p=>[p,0])),un=0;items.forEach(x=>{let a=bring.asg[x[0]];if(a in paid)paid[a]+=x[9];else un+=x[9]});
+ let asgT=cost-un,share=asgT/ppl.length,bal=ppl.map(p=>[p,paid[p]-share]),deb=bal.filter(b=>b[1]<-.5).map(b=>[b[0],-b[1]]),cre=bal.filter(b=>b[1]>.5);
+ let i=0,j=0;while(i<deb.length&&j<cre.length){let x=Math.min(deb[i][1],cre[j][1]);settleLines.push([deb[i][0],cre[j][0],x]);deb[i][1]-=x;cre[j][1]-=x;if(deb[i][1]<.5)i++;if(cre[j][1]<.5)j++}
+ $('settle').innerHTML=`<div class="paid">${ppl.map(p=>`<div><span>${esc(p)}</span><b>${money(paid[p])}</b></div>`).join('')}</div><p class="muted">Cada uno pone ${money(share)}${un>0?` · faltan asignar ${money(un)}`:''}.</p>`+(settleLines.length?'<ul class="tr">'+settleLines.map(t=>`<li><b>${esc(t[0])}</b> le pasa <b>${money(t[2])}</b> a <b>${esc(t[1])}</b></li>`).join('')+'</ul>':(asgT>0?'<p class="okmsg">¡Están a mano! Nadie le debe nada a nadie.</p>':'<p class="muted">Elegí quién compra cada cosa.</p>'))}
+function settleText(){return settleLines.length?'\n\nCUENTAS\n'+settleLines.map(t=>t[0]+' le pasa '+money(t[2])+' a '+t[1]).join('\n'):''}
+const STORES=['Carnicería','Verdulería o feria','Panadería','Rotisería','Supermercado'];
+let got={};try{got=JSON.parse(localStorage.getItem('asadoGot'))||{}}catch(e){}
+const VERD=['Papas y boniatos','Vegetales a la parrilla'],VERDC=['Ensalada mixta','Salsa criolla','Morrones rellenos','Ensalada de frutas','Chimichurri'];
+function storeOf(x){let n=x[0];if(x[4]===0||n==='Carbón'||n==='Provoleta'||(n==='Chimichurri'&&x[7]==='comprado'))return 'Carnicería';
+ if(VERD.includes(n)||(x[7]==='casero'&&VERDC.includes(n)))return 'Verdulería o feria';
+ if(/^Pan/.test(n))return 'Panadería';
+ if(x[7]==='comprado'&&n!=='Picada')return 'Rotisería';
+ return 'Supermercado'}
+let hist=[];try{hist=JSON.parse(localStorage.getItem('asadoHist'))||[]}catch(e){}
+const LEFT={falto:-.12,justo:0,poco:.06,mucho:.15};
+function ADJ(){let r=hist.filter(x=>x.food||x.drink).slice(-5);const avg=k=>{let v=r.filter(x=>x[k]).map(x=>LEFT[x[k]]);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0};
+ if(localStorage.getItem('asadoUseAdj')==='0')return{food:1,drink:1};return{food:Math.min(1.2,Math.max(.75,1-avg('food'))),drink:Math.min(1.2,Math.max(.75,1-avg('drink')))}}
+function calc(){let n=counts.reduce((a,b)=>a+b,0),ad=counts.reduce((a,b,i)=>a+b*cats[i][3],0),eq=counts.reduce((a,b,i)=>a+b*cats[i][1],0),reserve=1+num('margin')/100,f=num('app'),q=eq*f*reserve*ADJ().food;
+counts.forEach((v,i)=>{let el=$('n'+i);if(document.activeElement!==el)el.value=v;el.classList.toggle('z',!v);$('m'+i).disabled=!v});
+{let ad2=counts.slice(5).reduce((a,b)=>a+b,0),te=counts[3]+counts[4],ki=counts[0]+counts[1]+counts[2],seg=[['Adultos',ad2,'#b3341c'],['Adolescentes',te,'#e3a33a'],['Niños',ki,'#2f6b3a']];
+$('comp').innerHTML=n?seg.map(x=>x[1]?`<i style="flex:${x[1]};background:${x[2]}"></i>`:'').join(''):'';
+$('compTxt').textContent=n?seg.filter(x=>x[1]).map(x=>x[1]+' '+(x[1]===1?x[0].slice(0,-1).replace('Adolescente','adolescente').replace('Niño','niño').replace('Adulto','adulto'):x[0].toLowerCase())).join(' · ')+' · '+fmt(eq)+' porciones adultas de comida':'Todavía no agregaste invitados. Usá un atajo o los botones +.'}$('guestLabel').textContent=n+(n===1?' persona':' personas');$('marginLabel').textContent=num('margin')+'%';$('waterLabel').textContent=num('water')+'%';
+$('pmMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===pm));document.querySelectorAll('.seg[data-for]').forEach(seg=>{let v=$(seg.dataset.for).value;seg.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.v===v);b.setAttribute('aria-pressed',b.dataset.v===v)})});
+let V=Math.min(spec.veg,ad),C=Math.min(spec.cel,n),KM=yes('kidsMenu'),K=KM?counts[1]+counts[2]:0,eqK=KM?counts[1]*cats[1][1]+counts[2]*cats[2][1]:0,mf=eq>0?Math.max(0,eq-V*.95-eqK)/eq:0;
+let ALL=Object.values(CI),on=x=>isOn(x.id),anyG=g=>ALL.some(x=>on(x)&&x.g===g);
+let meat=q*mf*(.385+(!anyG('ent')?.035:0)+(!anyG('side')?.06:0)+(!anyG('pan')?.025:0)+(!anyG('post')?.025:0));
+let cuts=ALL.filter(x=>x.t==='cut'&&on(x)),achs=ALL.filter(x=>x.t==='ach'&&on(x)),A=Math.min(.6,achs.reduce((a,x)=>a+x.s,0)),W=cuts.reduce((a,x)=>a+x.w,0);
+if(!cuts.length&&achs.length)A=1;if(!cuts.length&&!achs.length)meat=0;
+let foodRows=[],raw=0,grp={ent:0,side:0,salsa:0,pan:0,post:0};
+const share=x=>x.t==='cut'?meat*(1-A)*x.w/W:meat*(A===1?x.s/achs.reduce((a,y)=>a+y.s,0):x.s);
+cuts.concat(achs).forEach(x=>{let r=share(x)/x.y;raw+=r;foodRows.push([x.n,x.u100?Math.ceil(r/.1):r,x.u100?'un. de 100 g':'kg',x.n,0,'',x.n])});
+let nPost=ALL.filter(x=>on(x)&&x.g==='post').length,pf=nPost>1?1.2/nPost:1;
+ALL.filter(x=>on(x)&&x.t!=='cut'&&x.t!=='ach').forEach(x=>{let qty,unit=x.unit||'kg',kgs;
+ if(x.t==='kg'){qty=q*x.k*(x.g==='post'?pf:1);kgs=qty}else if(x.t==='un'){qty=q>0?Math.ceil(q/x.per):0;kgs=qty*x.w1}else{kgs=q*x.k;qty=q>0?Math.max(1,Math.ceil(kgs/x.jar)):0}
+ grp[x.g]+=kgs;let hw=x.c?how[x.id]:null,key=x.n+(hw==='casero'?'|casero':'');
+ foodRows.push([x.n,qty,unit,key,1,hw==='casero'&&x.ing&&qty?'Ingredientes: '+ingTxt(x,qty):'',x.n,hw])});
+if(V){let vk=V*.35*f*reserve;foodRows.push(['Vegetales a la parrilla',vk,'kg','Vegetales a la parrilla',1,'para '+V+(V===1?' vegetariano':' vegetarianos')+': zapallitos, berenjenas, morrones y cebollas','Vegetales a la parrilla']);grp.side+=vk;
+ let pr=foodRows.find(r=>r[0]==='Provoleta'),ex=Math.ceil(V/2);if(pr)pr[1]+=ex;else foodRows.push(['Provoleta',ex,'un. de 200 g','Provoleta',1,'para los vegetarianos','Provoleta']);grp.ent+=ex*.2}
+if(K){let hb=Math.ceil(K*1.5*reserve);foodRows.push(['Hamburguesas',hb,'un.','Hamburguesas',0,'menú infantil para '+K+(K===1?' niño':' niños'),'Hamburguesas'],['Pan de hamburguesa',hb,'un.','Pan de hamburguesa',1,'','Pan']);raw+=hb*.1;meat+=hb*.08}
+if(C){let pk=C*.06*f*reserve,pr=foodRows.find(r=>r[0]==='Pan');if(pr)pr[1]=Math.max(0,pr[1]-pk);foodRows.push(['Pan sin TACC',pk,'kg','Pan sin TACC',1,'con sello sin TACC','Pan']);grp.pan+=0}
+if(C)foodRows.forEach(r=>{if(GLUTEN.includes(r[0]))r[8]='tacc'});
+let sp=$('specNote');sp.hidden=!(C||V||K);sp.textContent=(C?'Hay '+C+(C===1?' celíaco':' celíacos')+': comprá con sello sin TACC los chorizos, morcillas, fiambres, mayonesa y helado; cociná su parte primero sobre parrilla limpia o papel aluminio, con tabla y cuchillo aparte. ':'')+(V?'La carne se calcula sin '+(V===1?'el vegetariano':'los '+V+' vegetarianos')+' y se suman vegetales a la parrilla y provoleta. ':'')+(K?(K===1?'El niño de 3 a 11 come':'Los '+K+' niños de 3 a 11 comen')+' hamburguesas en lugar de su parte de carne.':'');
+$('sveg').value=spec.veg;$('scel').value=spec.cel;$('mveg').disabled=!spec.veg;$('mcel').disabled=!spec.cel;
+let pi=grp.ent,sa=grp.side+grp.salsa,pa=grp.pan,po=grp.post,food=raw+pi+sa+pa+po,ed=meat+pi+sa+pa+po;
+let df=Math.pow(num('hours')/5,.65)*num('heat')*ADJ().drink,al=counts.reduce((a,b,i)=>a+b*cats[i][2]*cats[i][3],0)*df,ml=counts.reduce((a,b,i)=>a+b*cats[i][2]*(1-cats[i][3]),0)*df,bn=Math.min(ad,Math.floor(num('bn'))),vn=Math.min(ad-bn,Math.floor(num('vn'))),be=bn*num('be')/1000,vi=vn*num('ve')/1000,soft=Math.max(al*.55,al-be-vi),wa=(soft*num('water')/100+ml*.7)*reserve,so=(soft*(1-num('water')/100)+ml*.3)*reserve,dr=be+vi+wa+so;
+$('drinkNote').textContent=(bn!==num('bn')||vn!==num('vn')?'Se ajustaron consumidores al número de adultos. ':'')+(ad-bn-vn)+' adultos solo sin alcohol. '+(n-ad)+' menores sin alcohol.';
+const metric=(a,b)=>`<div class="metric"><small>${a}</small><strong>${b}</strong></div>`;
+$('sN').textContent=n;$('sEq').textContent=fmt(eq);$('sKg').textContent=fmt(food)+' kg';$('sL').textContent=fmt(dr)+' L';
+$('metrics').innerHTML=metric('Carne y achuras',fmt(raw)+' kg')+metric('Comida total cruda / compra',fmt(food)+' kg')+metric('Comida comestible',fmt(ed)+' kg')+metric('Bebidas totales',fmt(dr)+' L');
+let parts=[['Carne y achuras',meat,'#b3341c'],['Entradas',pi,'#e3a33a'],['Ensaladas y salsas',sa,'#2f6b3a'],['Pan',pa,'#b79a72'],['Postres',po,'#8a6bb0']],pos=0;
+let stops=parts.filter(x=>x[1]>0).map(x=>{let start=pos;pos+=x[1]/ed*100;return `${x[2]} ${start}% ${pos}%`});$('donut').style.background=stops.length?'conic-gradient('+stops.join(',')+')':'var(--soft)';$('hole').textContent=fmt(ed)+' kg';
+$('legend').innerHTML=parts.map(x=>`<div><i class="dot" style="background:${x[2]}"></i>${x[0]}<b>${fmt(x[1])} kg</b></div>`).join('');
+let drinks=[['Cerveza',be,'#e3a33a'],['Vino',vi,'#8e2d4f'],['Refrescos',so,'#2f6b3a'],['Agua',wa,'#4f8fc9']],max=Math.max(.01,...drinks.map(x=>x[1]));
+$('bars').innerHTML=drinks.map(x=>`<div style="display:flex;justify-content:space-between"><span>${x[0]}</span><b>${fmt(x[1])} L</b></div><div class="bar"><i style="width:${x[1]/max*100}%;background:${x[2]}"></i></div>`).join('');
+let pack=num('pack');last=[...foodRows,['Cerveza',Math.ceil(be*1000/pack),'env. '+pack+' ml',pkey('Cerveza'),2,'','Cerveza'],['Vino',Math.ceil(vi/.75),'bot. 750 ml','Vino',2,'','Vino'],['Refrescos',Math.ceil(so/2.25),'bot. 2,25 L','Refrescos',2,'','Refrescos'],yes('tap')?['Agua potable disponible',wa,'L',null,2,'','Agua potable disponible']:['Agua',Math.ceil(wa/2),'bot. 2 L','Agua',2,'','Agua'],['Carbón',raw>0?Math.ceil(raw*.8+1):0,'kg','Carbón',3,'','Carbón'],['Hielo',yes('ice')?Math.ceil(n*.3*num('heat')):0,'kg','Hielo',3,'','Hielo']].filter(x=>x[1]>0);
+$('explain').textContent='Incluye reserva del '+num('margin')+'% en comida y bebidas sin alcohol. Pesos comestibles estimados tras cocción. Los envases se redondean hacia arriba.'+(counts[0]?' Menú aparte para '+counts[0]+' menores de 3 años.':'');
+$('foot').textContent=fmt(food)+' kg · '+fmt(dr)+' L';
+let active=document.activeElement;if(!active||!active.matches('#buy input[data-n]'))
+$('buy').innerHTML=(()=>{const row=(x,i)=>{let free=x[3]==null,k=x[3],ed=k in prices&&prices[k]!=='';let pi=srcOf(k),cb=cheaper(k),tag=ed?'<em class="tg me">tu precio</em>':pi?(pi.src?`<em class="tg ok" title="${esc(pi.note)}">${esc(pi.src)}</em>`:`<em class="tg es" title="${esc(pi.note)}">estimado</em>`):'';return `<div class="item${got[x[0]]?' got':''}" style="--d:${i*35}ms"><span class="pn"><input type="checkbox" class="gotc" data-g="${esc(x[0])}" aria-label="Ya compré ${esc(x[0])}"${got[x[0]]?' checked':''}><span class="pic">${IC[x[6]]||''}</span><span>${x[0]} ${x[7]?`<em class="tg hc ${x[7]}">${x[7]==='casero'?'casero':'comprado'}</em>`:''} ${tag}<br><b>${fmt(x[1])} ${x[2]}</b>${(x[8]?'<em class="tg tacc">sin TACC</em>':'')+(x[5]?`<small class="ingr">${x[5]}</small>`:'')+(cb&&!ed?`<small class="alt">Más barato en ${esc(cb.src)}: ${money(cb.p)}${x[2]==='kg'?'/kg':''}</small>`:'')}</span></span>${free?'<small>sin costo</small>':`<span class="price"><input type="number" min="0" step="any" inputmode="decimal" data-n="${esc(k)}" aria-label="Precio ${esc(x[0])} por ${esc(x[2])}" class="${ed?'edited':''}" value="${price(k)}"></span>`}<span class="sub" id="sub${i}"></span></div>`};let by={};last.forEach((x,i)=>{let s=storeOf(x);(by[s]=by[s]||[]).push([x,i])});return STORES.filter(s=>by[s]).map(s=>{let rs=by[s],done=rs.filter(([x])=>got[x[0]]).length;return `<div class="store"><h3><span>${s}</span><small>${done}/${rs.length} comprados</small></h3>${rs.map(([x,i])=>row(x,i)).join('')}</div>`}).join('')})()||'<p>Agregá invitados para comenzar.</p>';
+window._tot={n,food,dr,raw};renderFire(raw);paintAll();budget();save();if(window.wxNote)wxNote()}
+function paintAll(){document.querySelectorAll('input[type=range]').forEach(paintRange)}
+renderGuests();updG();guestMode();
+// ---- Modo normal / avanzado ----
+let mode='normal';// siempre arranca en Normal
+function applyMode(){document.body.classList.toggle('m-normal',mode==='normal');$('modeSw').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.mode===mode);b.setAttribute('aria-pressed',b.dataset.mode===mode)});
+ $('modeHint').textContent=mode==='normal'?'Lo justo: invitados, menú y lista de compras con costos.':'Todo: confirmaciones, cronograma del fuego, quién trae qué, dietas, tope y más.';
+ let cur=Object.entries(MENUS).find(([k,m])=>Object.keys(sel).every(id=>!!sel[id]===m.includes(id)));document.querySelectorAll('#menuPresets button[data-m]').forEach(b=>b.classList.toggle('cur',!!cur&&cur[0]===b.dataset.m))}
+// ---- Lista por comercio: desmarcar ----
+$('clearGot').addEventListener('click',()=>{got={};try{localStorage.removeItem('asadoGot')}catch(e){}calc()});
+// ---- Historial ----
+const saveHist=()=>{try{localStorage.setItem('asadoHist',JSON.stringify(hist.slice(-20)))}catch(e){}};
+const LBL={falto:'Faltó',justo:'Justo',poco:'Sobró un poco',mucho:'Sobró mucho'};
+function renderHist(){let a=ADJ(),use=localStorage.getItem('asadoUseAdj')!=='0',rated=hist.some(x=>x.food||x.drink);
+ $('histMeta').textContent=hist.length?hist.length+(hist.length===1?' guardado':' guardados'):'';
+ const sel=(i,k)=>`<select data-hi="${i}" data-hk="${k}" aria-label="${k==='food'?'Comida':'Bebida'}"><option value="">¿${k==='food'?'Comida':'Bebida'}?</option>${Object.entries(LBL).map(([v,t])=>`<option value="${v}"${hist[i][k]===v?' selected':''}>${t}</option>`).join('')}</select>`;
+ $('histList').innerHTML=hist.length?hist.map((x,i)=>`<div class="hcr"><div><b>${x.d}</b><small>${x.n} personas · ${money(x.cost)} · ${fmt(x.kg)} kg comida · ${fmt(x.l)} L bebida</small></div><div class="hsel">${sel(i,'food')}${sel(i,'drink')}<button type="button" class="ghost sm" data-hdel="${i}" aria-label="Borrar">✕</button></div></div>`).reverse().join(''):'<p class="muted">Todavía no guardaste ningún asado.</p>';
+ const pc=v=>(v>1.004?'+':'')+Math.round((v-1)*100)+'%';
+ $('histAdj').innerHTML=rated?`<label class="chk"><input type="checkbox" id="useAdj"${use?' checked':''}> Ajustar cantidades según el historial</label> <span class="muted">Comida ${pc(a.food)} · Bebida ${pc(a.drink)}${use?'':' (sin aplicar)'}</span>`:''}
+$('histSave').addEventListener('click',()=>{let t=window._tot||{};if(!t.n){toast('Agregá invitados antes de guardar');return}
+ let d=$('wxDate').value?new Date($('wxDate').value+'T12:00').toLocaleDateString('es-UY',{day:'numeric',month:'short',year:'numeric'}):new Date().toLocaleDateString('es-UY',{day:'numeric',month:'short',year:'numeric'});
+ hist.push({d,n:t.n,cost:last.reduce((a,x)=>a+(x[9]||0),0),kg:t.food,l:t.dr,food:'',drink:''});saveHist();renderHist();toast('Asado guardado en el historial')});
+$('histList').addEventListener('change',e=>{let s=e.target;if(s.dataset.hi==null)return;hist[+s.dataset.hi][s.dataset.hk]=s.value;saveHist();calc();renderHist()});
+$('histList').addEventListener('click',e=>{let b=e.target.closest('[data-hdel]');if(!b)return;hist.splice(+b.dataset.hdel,1);saveHist();calc();renderHist()});
+$('histAdj').addEventListener('change',e=>{if(e.target.id!=='useAdj')return;try{localStorage.setItem('asadoUseAdj',e.target.checked?'1':'0')}catch(_){}calc();renderHist()});
+renderHist();
+// ---- Clima ----
+let wx={date:'',sky:'',tmax:null,rain:null,wind:null,src:''};try{Object.assign(wx,JSON.parse(localStorage.getItem('asadoWx'))||{})}catch(e){}
+const saveWx=()=>{try{localStorage.setItem('asadoWx',JSON.stringify(wx))}catch(e){}};
+if(wx.date)$('wxDate').value=wx.date;
+window.wxNote=function(){document.querySelectorAll('.wxsky button').forEach(b=>b.classList.toggle('on',b.dataset.sky===wx.sky));
+ let m=[];if(wx.src==='api'&&wx.tmax!=null)m.push(`Pronóstico: máxima ${Math.round(wx.tmax)}°, lluvia ${wx.rain??0}%${wx.wind?`, viento ${Math.round(wx.wind)} km/h`:''}.`);
+ let hv=$('heat').value;if(hv==='1.25')m.push('Con calor se calcula más bebida y hielo.');else if(hv==='.85')m.push('Día fresco: algo menos de bebida y hielo.');
+ if(wx.sky==='llu'||(wx.rain!=null&&wx.rain>=40))m.push('⚠️ Puede llover: conviene parrillero techado o toldo, y tener el carbón y la leña a resguardo.');
+ if(wx.wind&&wx.wind>=35)m.push('Viento fuerte: el fuego va a consumir más carbón; protegé la parrilla.');
+ if(wx.tmax!=null&&wx.tmax>=30)m.push('Mucho calor: buscá sombra, sumá agua y conservadora con hielo.');
+ $('wxOut').textContent=m.join(' ');let w=$('wxWarn');if(w){w.hidden=!(wx.sky==='llu'||(wx.rain!=null&&wx.rain>=40));}};
+document.querySelector('.wxsky').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;wx.sky=wx.sky===b.dataset.sky?'':b.dataset.sky;wx.src=wx.src==='api'?'api':'';saveWx();wxNote()});
+$('wxDate').addEventListener('change',()=>{wx.date=$('wxDate').value;wx.tmax=wx.rain=wx.wind=null;wx.src='';saveWx();wxNote()});
+const setHeat=v=>{$('heat').value=v;$('heat').dispatchEvent(new Event('input',{bubbles:true}));calc()};
+$('wxGo').addEventListener('click',async()=>{let d=$('wxDate').value;if(!d){toast('Elegí primero el día del asado');$('wxDate').focus();return}
+ let days=Math.round((new Date(d+'T12:00')-new Date())/864e5);if(days>15||days<-1){$('wxOut').textContent='El pronóstico llega hasta 16 días adelante. Elegí el cielo a mano por ahora.';return}
+ $('wxOut').textContent='Buscando el pronóstico para Montevideo…';
+ try{let r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=-34.9&longitude=-56.19&daily=temperature_2m_max,precipitation_probability_max,weather_code,wind_speed_10m_max&timezone=America%2FMontevideo&start_date='+d+'&end_date='+d);
+  if(!r.ok)throw 0;let j=await r.json(),D=j.daily;wx.tmax=D.temperature_2m_max[0];wx.rain=D.precipitation_probability_max[0];wx.wind=D.wind_speed_10m_max[0];let c=D.weather_code[0];
+  wx.sky=c>=51?'llu':c>=2?'nub':'sol';wx.src='api';wx.date=d;saveWx();setHeat(wx.tmax<20?'.85':wx.tmax>=27?'1.25':'1');toast('Pronóstico aplicado')}
+ catch(e){$('wxOut').textContent=window.top!==window?'Dentro de Claude no se puede consultar el pronóstico (en la versión descargada sí). Elegí el cielo y la temperatura a mano.':'No se pudo consultar el pronóstico (¿hay internet?). Elegí el cielo y la temperatura a mano.'}});
+wxNote();
+$('modeSw').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;mode=b.dataset.mode;applyMode()});
+applyMode();
+$('buy').addEventListener('change',e=>{let t=e.target;if(!t.classList.contains('gotc'))return;let k=t.dataset.g;if(t.checked)got[k]=1;else delete got[k];try{localStorage.setItem('asadoGot',JSON.stringify(got))}catch(_){}let it=t.closest('.item');it.classList.toggle('got',t.checked);let st=it.closest('.store');if(st){let cs=st.querySelectorAll('.gotc');st.querySelector('h3 small').textContent=[...cs].filter(c=>c.checked).length+'/'+cs.length+' comprados'}});
+$('buy').addEventListener('input',e=>{let t=e.target;if(!t.dataset.n)return;let k=t.dataset.n;prices[k]=t.value;t.classList.toggle('edited',t.value!=='');let tg=t.closest('.item').querySelector('.tg');if(tg&&t.value!==''){tg.className='tg me';tg.textContent='tu precio'}budget();save()});
+$('buy').addEventListener('focusout',()=>setTimeout(()=>{if(!document.activeElement.matches('#buy input[data-n]'))calc()},0));
+
+let cap={mode:'off',amt:''};try{Object.assign(cap,JSON.parse(localStorage.getItem('asadoCap'))||{})}catch(e){}
+$('capAmt').value=cap.amt;
+$('capMode').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;cap.mode=b.dataset.v;budget();if(cap.mode!=='off'&&!cap.amt)$('capAmt').focus()});
+$('capAmt').addEventListener('input',e=>{cap.amt=e.target.value;budget()});
+function renderCap(cost,div){try{localStorage.setItem('asadoCap',JSON.stringify(cap))}catch(e){}
+ $('capMode').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.v===cap.mode);b.setAttribute('aria-pressed',b.dataset.v===cap.mode)});
+ let on=cap.mode!=='off',amt=Math.max(0,Number(cap.amt)||0),badge=$('capBadge'),msg=$('capMsg'),m=$('capBar').parentNode;
+ $('capBody').hidden=!on;$('capAmtL').textContent=cap.mode==='pp'?'Máximo por persona que paga':'Máximo a gastar en total';
+ ['fTotal','fSplit'].forEach(id=>$(id).classList.remove('over'));
+ if(!on||!amt){badge.hidden=true;msg.textContent=on?'Ingresá el monto máximo para ver si te alcanza.':'';msg.className='capmsg';$('capBar').style.width='0';m.className='cmeter';return}
+ let limit=cap.mode==='pp'?amt*div:amt,r=cost/limit,st=r>1?'over':r>.9?'warn':'ok',diff=Math.abs(limit-cost);
+ $('capBar').style.width=Math.min(100,r*100)+'%';m.className='cmeter '+st;msg.className='capmsg '+st;
+ msg.textContent=st==='over'?'Te pasás por '+money(diff)+(cap.mode==='pp'?' ('+money(diff/div)+' por persona)':'')+'. Probá con apetito ligero, menos reserva o sacando algo del menú.':(st==='warn'?'Estás justo: quedan '+money(diff)+' de margen.':'Dentro del tope: te sobran '+money(diff)+(cap.mode==='pp'?' ('+money(diff/div)+' por persona)':'')+'.')+' Usás el '+Math.round(r*100)+'% del tope de '+money(limit)+'.';
+ badge.hidden=false;badge.className='capBadge '+st;badge.textContent=st==='over'?'Te pasás del tope por '+money(diff):st==='warn'?'Al límite del tope':'Dentro del tope · sobran '+money(diff);
+ if(st==='over'){$('fTotal').classList.add('over');$('fSplit').classList.add('over')}
+ if(st!==renderCap.last&&renderCap.last&&st==='over')document.dispatchEvent(new CustomEvent('capover'));renderCap.last=st}
+function budget(){let n=counts.reduce((a,b)=>a+b,0),ad=counts.reduce((a,b,i)=>a+b*cats[i][3],0),g=[0,0,0,0],cost=0;
+last.forEach((x,i)=>{let c=x[1]*price(x[3]);x[9]=c;cost+=c;g[x[4]]+=c;let s=$('sub'+i);if(s)s.textContent=c?money(c):'—'});
+let sp=$('split');sp.max=Math.max(30,n,ad);let div=split??Math.max(1,ad||n);sp.value=div;paintRange(sp);
+$('splitLabel').textContent=div+(div===1?' persona':' personas');$('splitNote').textContent=split==null?'Por defecto se divide entre los adultos. Mové el deslizador para cambiarlo.':'Dividido entre '+div+'. '+(ad?'Hay '+ad+' adultos.':'');
+$('cost').textContent=money(cost);$('costPerson').textContent=n?'Promedio por invitado: '+money(cost/n)+' · Por persona que paga: '+money(cost/div):'';
+$('stack').innerHTML=g.map((v,i)=>v?`<i style="width:${v/cost*100}%;background:${GN[i][1]}" title="${GN[i][0]}"></i>`:'').join('');
+$('costLegend').innerHTML=g.map((v,i)=>v?`<div><i class="dot" style="background:${GN[i][1]}"></i>${GN[i][0]}<b>${money(v)} · ${Math.round(v/cost*100)}%</b></div>`:'').join('');
+setText('hTotal',money(cost));setText('hPer',n?money(cost/n):'$ 0');setText('hSplit',money(cost/div));$('hSplitL').textContent=n?'Entre '+div+' que pagan':'Entre los que pagan';
+setText('fTotal',money(cost));setText('fSplit',money(cost/div));$('fSplitL').textContent=n?'Por persona ('+div+')':'Por persona';
+$('share').href='https://wa.me/?text='+encodeURIComponent(message(cost,div));renderCap(cost,div);lastCost=cost;renderBring(cost)}
+function message(cost,div){return 'ASADO PLANNER\nInvitados: '+counts.reduce((a,b)=>a+b,0)+'\n'+cats.map((c,i)=>counts[i]?c[0]+': '+counts[i]:'').filter(Boolean).join('\n')+'\n\nLISTA DE COMPRAS\n'+last.map(x=>x[0]+(x[7]?' ('+x[7]+')':'')+': '+fmt(x[1])+' '+x[2]+(x[5]?'\n   '+x[5]:'')).join('\n')+(counts[0]?'\nMenú de menores de 3 años a coordinar.':'')+(cost!=null?'\n\nCosto estimado: '+money(cost)+'\nPor persona ('+div+'): '+money(cost/div)+(cap.mode!=='off'&&Number(cap.amt)>0?'\nTope: '+money(cap.mode==='pp'?Number(cap.amt)*div:Number(cap.amt)):''):'')+settleText()}
+function curMsg(){let c=0;last.forEach(x=>{c+=x[1]*price(x[3])});let ad=counts.reduce((a,b,i)=>a+b*cats[i][3],0),n=counts.reduce((a,b)=>a+b,0);return message(c,split??Math.max(1,ad||n))}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(curMsg());$('status').textContent='Lista copiada.'}catch(e){let t=document.createElement('textarea');t.value=curMsg();document.body.append(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}t.remove();$('status').textContent=ok?'Lista copiada.':'No se pudo copiar. Seleccioná la lista manualmente.'}};
+$('split').addEventListener('input',e=>{split=+e.target.value;budget();save()});
+$('resetPrices').onclick=()=>{prices={};calc();$('status').textContent='Se restauraron los precios de referencia.'};
+let armed=0;$('reset').onclick=()=>{if(!armed){armed=1;$('reset').textContent='Tocá de nuevo para confirmar';$('reset').classList.add('primary');setTimeout(()=>{armed=0;$('reset').textContent='Reiniciar calculadora';$('reset').classList.remove('primary')},4000);return}try{localStorage.removeItem('asadoPlannerV1');localStorage.removeItem('asadoMenuV2')}catch(e){}location.reload()};
+ids.forEach(id=>$(id).addEventListener('input',calc));ids.forEach(id=>{if($(id).type==='checkbox')$(id).addEventListener('change',calc)});
+calc();
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let pref={sfx:true,mus:true,src:'r3'};try{Object.assign(pref,JSON.parse(localStorage.getItem('asadoAudio2'))||{})}catch(e){}
+const savePref=()=>{try{localStorage.setItem('asadoAudio2',JSON.stringify(pref))}catch(e){}};
+let AC,master,sfxBus,musBus,noiseBuf;
+function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();master=AC.createGain();master.gain.value=.9;master.connect(AC.destination);sfxBus=AC.createGain();sfxBus.gain.value=.5;sfxBus.connect(master);musBus=AC.createGain();musBus.gain.value=0;musBus.connect(master);
+noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);let d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+if(AC.state==='suspended')AC.resume();return AC}
+function tone(f,dur,type='sine',vol=.3,when=0,bus=sfxBus,slide=0){let t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(bus);o.start(t);o.stop(t+dur+.05)}
+function noise(dur,freq,q,vol,when=0,bus=sfxBus,type='bandpass'){let t=AC.currentTime+when,n=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();n.buffer=noiseBuf;n.loop=true;fl.type=type;fl.frequency.value=freq;fl.Q.value=q;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);n.connect(fl);fl.connect(g);g.connect(bus);n.start(t,Math.random());n.stop(t+dur+.05)}
+const S={
+tick(){tone(1400,.05,'triangle',.18)},
+plus(){tone(520,.09,'sine',.25,0,sfxBus,880);noise(.25,3500,.7,.08)},   // pop + chisporroteo
+minus(){tone(700,.08,'sine',.2,0,sfxBus,380)},
+chip(){tone(880,.07,'sine',.2);tone(1320,.09,'sine',.15,.05)},
+clink(){[2637,3136,3951].forEach((f,i)=>tone(f,.6,'sine',.09,i*.012))},   // copas brindando
+whoosh(){noise(.28,900,1.2,.18,0,sfxBus,'bandpass')},
+sizzle(){noise(.7,5000,.5,.12,0,sfxBus,'highpass')},
+slide(){tone(600+Math.random()*300,.03,'triangle',.08)}};
+function play(k){if(!pref.sfx||!ac())return;S[k]()}
+// ---- Música: milonga suave en La menor + fogón crepitando ----
+// Música: candombe-pop alegre en Re mayor. Guitarra y bajo con cuerda pulsada real (Karplus-Strong), madera y tambores de candombe, shaker y reverb.
+const BPM=112,S16=60/BPM/4;let step=0,next=0,timer=null,crackT=null,ksC={},rev=null,dry=null;
+function ks(m,dur,br,dc){let key=m+'|'+dur+'|'+br+'|'+dc;if(ksC[key])return ksC[key];let sr=AC.sampleRate,fq=440*Math.pow(2,(m-69)/12),p=Math.max(2,Math.round(sr/fq)),N=Math.floor(sr*dur),bf=AC.createBuffer(1,N,sr),o=bf.getChannelData(0),d=new Float32Array(p),pr=0;
+ for(let i=0;i<p;i++){pr+=((Math.random()*2-1)-pr)*br;d[i]=pr}let ix=0;for(let i=0;i<N;i++){let nx=ix+1===p?0:ix+1,v=d[ix];o[i]=v;d[ix]=dc*.5*(v+d[nx]);ix=nx}
+ for(let i=Math.max(0,N-1200);i<N;i++)o[i]*=(N-i)/1200;return ksC[key]=bf}
+function busInit(){if(dry)return;dry=AC.createGain();dry.gain.value=1;dry.connect(musBus);rev=AC.createConvolver();let L=AC.sampleRate*2.2,ir=AC.createBuffer(2,L,AC.sampleRate);for(let c=0;c<2;c++){let d=ir.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,3)}rev.buffer=ir;let wet=AC.createGain();wet.gain.value=.28;rev.connect(wet);wet.connect(musBus)}
+function out(src,when,vol,pan=0,send=.5){let g=AC.createGain(),pn=AC.createStereoPanner?AC.createStereoPanner():null;g.gain.value=vol;src.connect(g);let o=g;if(pn){pn.pan.value=pan;g.connect(pn);o=pn}o.connect(dry);if(send){let sg=AC.createGain();sg.gain.value=send;o.connect(sg);sg.connect(rev)}src.start(when)}
+function str(m,when,vol,dur=1.6,br=.55,dc=.996,pan=0){let s=AC.createBufferSource();s.buffer=ks(m,dur,br,dc);out(s,when+(Math.random()*.006),vol*(.85+Math.random()*.3),pan,.45)}
+const CH={D:[50,57,62,66,69],G:[43,50,55,59,62,67],A:[45,52,57,61,64],Bm:[47,54,59,62,66],Em:[40,47,52,55,59,64]},RT={D:38,G:43,A:45,Bm:47,Em:40};
+const PROG=['D','D','G','A','D','Bm','G','A','G','A','D','Bm','Em','A','D','D'];
+const STRUM=[[0,'d',1],[6,'u',.55],[8,'d',.8],[10,'u',.55],[12,'d',.7],[14,'u',.5]];
+const MEL=[[[0,74],[4,78],[8,81],[12,78]],[[0,76],[4,74],[6,76],[8,78]],[[0,79],[4,78],[8,76],[12,74]],[[0,76],[4,73],[8,76],[12,81]],[[0,78],[2,79],[4,81],[8,78],[12,74]],[[0,78],[4,74],[8,71],[12,74]],[[0,79],[4,78],[6,76],[8,74],[12,71]],[[0,73],[4,76],[8,74]],
+ [[0,83],[4,81],[8,79],[12,78]],[[0,76],[4,78],[8,79],[12,81]],[[0,78],[4,74],[8,78],[12,81]],[[0,83],[6,81],[8,78],[12,74]],[[0,79],[4,78],[8,76],[12,74]],[[0,76],[4,73],[6,74],[8,76],[12,79]],[[0,78],[4,76],[8,74],[12,74]],[[0,74]]];
+function drum(when,f,vol,dec=.22,pan=0){let o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(f*1.6,when);o.frequency.exponentialRampToValueAtTime(f,when+.03);g.gain.setValueAtTime(vol,when);g.gain.exponentialRampToValueAtTime(.0001,when+dec);o.connect(g);let p=AC.createStereoPanner?AC.createStereoPanner():null;if(p){p.pan.value=pan;g.connect(p);p.connect(dry)}else g.connect(dry);o.start(when);o.stop(when+dec+.05);
+ let n=AC.createBufferSource(),fl=AC.createBiquadFilter(),ng=AC.createGain();n.buffer=noiseBuf;fl.type='lowpass';fl.frequency.value=f*8;ng.gain.setValueAtTime(vol*.35,when);ng.gain.exponentialRampToValueAtTime(.0001,when+.05);n.connect(fl);fl.connect(ng);ng.connect(dry);n.start(when,Math.random());n.stop(when+.06)}
+function hit(when,f,q,vol,dec,type='bandpass',pan=0){let n=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();n.buffer=noiseBuf;fl.type=type;fl.frequency.value=f;fl.Q.value=q;g.gain.setValueAtTime(vol,when);g.gain.exponentialRampToValueAtTime(.0001,when+dec);n.connect(fl);fl.connect(g);let p=AC.createStereoPanner?AC.createStereoPanner():null;if(p){p.pan.value=pan;g.connect(p);p.connect(dry)}else g.connect(dry);n.start(when,Math.random());n.stop(when+dec+.02)}
+function sched(){busInit();while(next<AC.currentTime+.2){let s16=step%16,bar=Math.floor(step/16),c=PROG[bar%16],sec=Math.floor(bar/16)%2,t=next+(s16%2?S16*.12:0); // swing leve
+ STRUM.forEach(([p,dir,v])=>{if(p!==s16)return;let ns=dir==='d'?CH[c]:CH[c].slice(-3).reverse();ns.forEach((m,i)=>str(m,t+i*(dir==='d'?.012:.009),.11*v,1.4,.5,.995,-.25))});
+ if(s16===0)str(RT[c],t,.42,1.2,.25,.997,0);if(s16===8)str(RT[c]+7,t,.32,1,.25,.997,0);if(s16===14)str(RT[c]+12,t,.22,.5,.25,.995,0);
+ if(bar>=2){let mel=MEL[bar%16];mel.forEach(([p,m])=>{if(p===s16)str(m+(sec?12:0)*0,t,sec?.2:.17,1.8,.75,.998,.3)})}
+ if([0,2,4,7,10,12].includes(s16))hit(t,2600,6,.12,.04,'bandpass',.35);                   // madera (clave de candombe)
+ if(s16===0||s16===10)drum(t,72,.55,.35,-.1);if(s16===6||s16===14)drum(t,95,.3,.2,-.1);     // tambor piano
+ if(s16%4===2)drum(t,190,.16,.09,.2);                                                       // chico
+ if(s16===7||s16===11)drum(t,140,.22,.14,.15);                                              // repique
+ hit(t,7500,.8,s16%2?.05:.025,.05,'highpass',-.3);                                          // shaker
+ next+=S16;step++}}
+function crackle(){if(!musOn)return;noise(.03+Math.random()*.05,1500+Math.random()*3500,2,.02+Math.random()*.03,0,musBus,'bandpass');crackT=setTimeout(crackle,60+Math.random()*420)}
+let musOn=false;
+function startMusic(){if(!ac())return;musOn=true;next=AC.currentTime+.1;musBus.gain.cancelScheduledValues(AC.currentTime);musBus.gain.setValueAtTime(musBus.gain.value,AC.currentTime);musBus.gain.linearRampToValueAtTime(.5,AC.currentTime+1.5);timer=setInterval(sched,40);crackle()}
+function stopMusic(){if(!AC)return;musOn=false;musBus.gain.cancelScheduledValues(AC.currentTime);musBus.gain.setValueAtTime(musBus.gain.value,AC.currentTime);musBus.gain.linearRampToValueAtTime(0,AC.currentTime+.6);setTimeout(()=>{if(!musOn){clearInterval(timer);clearTimeout(crackT)}},700)}
+function toast(t,ms=1800){let el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),ms)}
+const mb=$('mus'),sb=$('sfx'),ms=$('musSrc');mb.setAttribute('aria-pressed',false);sb.setAttribute('aria-pressed',pref.sfx);
+// Radios: streams públicos oficiales de cada emisora (se escuchan en vivo, no se descargan)
+const RADIOS={r3:{n:'Liberty Rock',u:'https://stream.zeno.fm/cfa4y2wytk8uv'},r1:{n:'Dance Wave!',u:'https://dancewave.online/dance.mp3',alt:['https://dancewave.online/dance.aac']},r2:{n:'Aire FM 100.3',u:'https://streaming3.hostingmontevideo.com/8064/stream'},r4:{n:'Boliche Radio',u:'https://streaming1.locucionar.com/proxy/bolicheradio?mp=/stream'},r5:{n:'Radio Disney',u:'https://27383.live.streamtheworld.com/DISNEY_URY_MV.mp3'},r6:{n:'Clarín 580',u:'https://radioclarin-zikoxweb.radioca.st/stream'}};
+let radio=null,playing=null,tries=0;
+const INCLAUDE=window.top!==window;
+function markOff(k){if(INCLAUDE){let o=ms.querySelector(`option[value="${k}"]`);if(o){o.disabled=true;o.textContent='🚫 '+RADIOS[k].n+' · no disponible'}return}let o=ms.querySelector(`option[value="${k}"]`);if(o)o.remove()}
+Object.entries(RADIOS).forEach(([k,r])=>{if(INCLAUDE||(location.protocol==='https:'&&r.u.startsWith('http:')))markOff(k)});
+const firstOk=()=>{let o=[...ms.options].find(o=>!o.disabled);return o?o.value:pref.src};
+if(!RADIOS[pref.src]||ms.querySelector(`option[value="${pref.src}"]`)?.disabled)pref.src=firstOk();ms.value=pref.src;
+function radioFail(e){if(!musOn)return;let k=playing;if(e==='blocked'){if(radio){radio.pause();radio.removeAttribute('src')}musOn=false;playing=null;mb.setAttribute('aria-pressed',false);toast('Tocá 🎵 para que suene la radio.',4000);return}if(!INCLAUDE&&RADIOS[k]){let us=[RADIOS[k].u,...(RADIOS[k].alt||[])];if(tries<us.length){let u=us[(tries+1)%us.length];tries++;radio.src=u;let p=radio.play();if(p&&p.catch)p.catch(x=>{if(x&&x.name!=='AbortError')radioFail(x.name==='NotAllowedError'?'blocked':0)});clearTimeout(radio._t);radio._t=setTimeout(()=>{if(musOn&&playing===k&&radio.readyState<2)radioFail()},20000);return}}if(radio){radio.pause();radio.removeAttribute('src')}musOn=false;playing=null;mb.setAttribute('aria-pressed',false);
+ if(k&&RADIOS[k])markOff(k);
+ if(INCLAUDE){$('radioNote').hidden=false;toast('La radio no puede sonar dentro de Claude. Abrí la app instalada o el link de Netlify.',5500)}
+ else{let alt=firstOk();toast(RADIOS[k]?RADIOS[k].n+' no está disponible ahora.'+(alt!==k?' Probá con '+RADIOS[alt].n+'.':''):'La radio no está disponible ahora.',5500);if(alt!==k){pref.src=alt;ms.value=alt;savePref()}}}
+function musicOn(){const r=RADIOS[pref.src]||RADIOS[firstOk()];
+ if(INCLAUDE){musOn=true;playing=pref.src;radioFail();return}musOn=true;playing=pref.src;if(!radio){radio=new Audio();radio.preload='none';radio.onerror=()=>{if(radio.getAttribute('src'))radioFail()}}
+ tries=0;radio.src=r.u;radio.volume=.6;const p=radio.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name!=='AbortError')radioFail(e.name==='NotAllowedError'?'blocked':0)});
+ clearTimeout(radio._t);radio._t=setTimeout(()=>{if(musOn&&playing===pref.src&&radio.readyState<2)radioFail()},20000)}
+function musicOff(){if(radio){radio.pause();radio.removeAttribute('src');radio.load()}musOn=false;playing=null}
+let firstGo=null;
+mb.addEventListener('click',()=>{if(firstGo){document.removeEventListener('pointerdown',firstGo);firstGo=null}if(musOn){musicOff();pref.mus=false;toast('Música apagada')}else{musicOn();pref.mus=true;toast('Sintonizando '+(RADIOS[pref.src]||RADIOS[firstOk()]).n+'…')}mb.setAttribute('aria-pressed',musOn);savePref()});
+ms.addEventListener('change',()=>{pref.src=ms.value;$('radioNote').hidden=true;savePref();if(musOn){musicOff();musicOn();mb.setAttribute('aria-pressed',true);toast('Sintonizando '+(RADIOS[pref.src]||RADIOS[firstOk()]).n+'…')}});
+sb.addEventListener('click',()=>{pref.sfx=!pref.sfx;sb.setAttribute('aria-pressed',pref.sfx);savePref();if(pref.sfx)play('chip');toast(pref.sfx?'Sonidos activados':'Sonidos silenciados')});
+// Si la música estaba prendida la última vez, arranca con el primer toque (el navegador no deja antes)
+if(pref.mus){const go=firstGo=e=>{if(e.target.closest&&e.target.closest('#mus,#musSrc'))return;document.removeEventListener('pointerdown',go);firstGo=null;if(!musOn){musicOn();mb.setAttribute('aria-pressed',true)}};document.addEventListener('pointerdown',go)}
+// Sonidos por tipo de control + efecto onda
+document.addEventListener('click',e=>{let t=e.target;
+ let b=t.closest('button,.btn,summary');if(b&&b.id!=='mus'&&b.id!=='sfx'){
+  if(b.matches('.counter .add')){play('plus');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump');let c=$('n'+b.dataset.i);c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}
+  else if(b.matches('.counter button'))play('minus');
+  else if(b.matches('summary'))play('whoosh');
+  else if(b.matches('.presets button,#copy,#share'))play('clink');
+  else if(b.matches('#resetPrices,#reset'))play('sizzle');
+  else play('tick');
+  if(!RM&&!b.matches('summary')){let r=b.getBoundingClientRect(),sp=document.createElement('span'),d=Math.max(r.width,r.height);sp.className='rip';sp.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.append(sp);setTimeout(()=>sp.remove(),520)}}
+ else if(t.closest('.chip')&&t.matches('input'))play('chip')});
+document.addEventListener('capover',()=>{if(pref.sfx&&ac()){tone(330,.18,'square',.08);tone(262,.25,'square',.08,.16)}});
+let lastSl=0;document.addEventListener('input',e=>{if(e.target.type==='range'){let n=performance.now();if(n-lastSl>60){play('slide');lastSl=n}}});
+document.addEventListener('change',e=>{if(e.target.closest('#buy'))play('tick')});
+// Brasas que suben sobre la imagen
+if(!RM){$('embers').innerHTML=Array.from({length:18},()=>`<i style="left:${Math.random()*45}%;--x:${(Math.random()*120-30).toFixed(0)}px;animation-duration:${(4+Math.random()*5).toFixed(1)}s;animation-delay:${(Math.random()*6).toFixed(1)}s;width:${(2+Math.random()*4).toFixed(1)}px;height:${(2+Math.random()*4).toFixed(1)}px"></i>`).join('')}
+// Entrada de secciones al hacer scroll
+if(!RM&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.08});document.querySelectorAll('main>details,main>.panel').forEach((el,i)=>{if(el.getBoundingClientRect().top>innerHeight){el.classList.add('reveal');io.observe(el)}})}
+}
+</script><script>
+{const b=document.getElementById('themeBtn'),de=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
+const cur=()=>de.style.colorScheme||(mq.matches?'dark':'light');
+const paint=()=>{let d=cur()==='dark';de.classList.toggle('dk',d);b.setAttribute('aria-pressed',d);b.title=b.ariaLabel=d?'Modo claro':'Modo oscuro';let m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#120c09':'#1a0b07'};
+b.addEventListener('click',()=>{let n=cur()==='dark'?'light':'dark';de.style.colorScheme=n;try{localStorage.setItem('asadoTheme',n)}catch(e){}paint()});
+mq.addEventListener('change',paint);paint()}
+</script>
+<dialog id="helpDlg" aria-labelledby="helpT"><div class="hd"><h2 id="helpT">Cómo usar Asado Planner</h2><button type="button" class="hx" id="helpX" aria-label="Cerrar">✕</button></div><div class="hb">
+<p>Asado Planner te dice cuánto comprar para tu asado, dónde y cuánto te va a salir. Todo se calcula solo mientras cargás los datos y queda guardado en este teléfono o computadora.</p>
+<h3>1. Normal o Avanzado</h3><p>Arriba elegís el modo. <b>Normal</b> (verde) muestra lo básico: quiénes vienen, el menú, la lista de compras y cuánto paga cada uno. <b>Avanzado</b> (color brasa) suma todo lo demás: confirmaciones por WhatsApp, detalles del encuentro, cronograma del fuego, historial, bebidas, presupuesto y más. La app siempre abre en Normal.</p>
+<h3>2. Quiénes vienen</h3><p>Tocá <b>4, 8 o 12 hombres</b> para arrancar rápido, o usá los botones <b>−</b> y <b>+</b> de cada fila (niños, adolescentes, adultos y mayores, hombres y mujeres). Cada grupo come distinto y la app lo tiene en cuenta. <b>Vaciar</b> pone todo en cero.</p>
+<h3>3. Qué se come</h3><p>Elegí un menú: <b>Económico</b> (el más barato), <b>Asado clásico</b> o <b>Parrillada completa</b> (lleva de todo, con postres). En Avanzado podés prender o apagar cada producto y elegir si lo hacen <b>casero</b> o lo compran hecho.</p>
+<h3>4. Lista de compras</h3><p>La lista se arma sola, separada por comercio: carnicería, verdulería, panadería, rotisería y supermercado. Cada producto dice de dónde sale el precio y, si hay, dónde está más barato. <b>Tocá un precio para poner el tuyo.</b></p><p>🛒 La casilla de cada producto es para tildar lo que <b>ya compraste</b>: no cambia el menú ni las cantidades. <b>Desmarcar todo</b> las limpia.</p>
+<h3>5. Cuánto paga cada uno</h3><p>Abajo ves el total y el costo por persona. Con <b>Dividir entre</b> elegís entre cuántos se reparte. Después podés <b>Copiar lista</b> o <b>Enviarla por WhatsApp</b> al grupo.</p>
+<h3>6. Herramientas del modo Avanzado</h3><ul><li><b>Confirmaciones:</b> mandás el link a los invitados; cada uno responde por WhatsApp y vos pegás la respuesta en la app.</li><li><b>Cronograma del fuego:</b> poné a qué hora comen y te dice cuándo prender el fuego y poner cada corte.</li><li><b>Historial:</b> después de cada asado anotá si sobró o faltó, y la próxima vez la app ajusta las cantidades.</li><li><b>Bebidas, clima y presupuesto:</b> ajustá cuánto se toma, mirá el pronóstico y fijá un tope de gasto.</li></ul>
+<h3>7. Botones de arriba</h3><p>🌙 cambia entre modo claro y oscuro. 🎵 prende o apaga la radio, y debajo del título elegís la estación. 🔊 prende o apaga los sonidos de los botones.</p>
+<h3>8. Instalarla en el celular</h3><p>Desde <b>iktinos2019.github.io/asado-planner</b> tocá <b>📲 Instalar app</b> (Android). En iPhone: tocá Compartir y después “Agregar a pantalla de inicio”. Instalada funciona aunque no tengas internet.</p>
+<p class="muted">Los precios son de referencia de comercios de Montevideo y se revisan cada semana. Son una estimación: siempre podés cambiarlos.</p>
+</div></dialog><script>{const d=document.getElementById('helpDlg');document.getElementById('helpBtn').addEventListener('click',()=>{d.showModal?d.showModal():d.setAttribute('open','')});document.getElementById('helpX').addEventListener('click',()=>d.close());d.addEventListener('click',e=>{if(e.target===d)d.close()})}</script><script>{const f=()=>{const b=document.getElementById('nl-badge-frame');document.body.classList.toggle('nlb',!!b&&b.offsetWidth>0)};new MutationObserver(f).observe(document.body,{childList:true});setTimeout(f,1500);setTimeout(f,5000)}</script><script>
+if('serviceWorker' in navigator&&isSecureContext&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+{let dp=null,b=document.getElementById('installBtn'),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;if(!standalone)b.hidden=false});
+b.addEventListener('click',async()=>{if(!dp)return;dp.prompt();await dp.userChoice.catch(()=>{});dp=null;b.hidden=true});
+addEventListener('appinstalled',()=>{b.hidden=true});
+if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent)&&location.protocol==='https:')document.getElementById('iosHint').hidden=false}
+</script>
+</body></html>
