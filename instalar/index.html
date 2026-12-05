@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es-UY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Instalar Asado Planner</title>
+<meta name="description" content="Instalá Asado Planner en tu celular: cantidades y costo de tu asado con precios de Montevideo.">
+<meta name="theme-color" content="#1a0b07">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Asado">
+<meta property="og:title" content="Instalá Asado Planner">
+<meta property="og:description" content="Cantidades justas y costo de tu asado, con precios de Montevideo.">
+<meta property="og:image" content="https://iktinos2019.github.io/asado-planner/banner.webp">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff7f0;background:#1a0b07 url(../banner.webp) center top/cover no-repeat;display:flex;align-items:flex-end;justify-content:center}
+body:before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,#1a0b0755 0%,#1a0b07cc 45%,#1a0b07 75%)}
+main{position:relative;width:min(480px,100%);padding:24px 22px calc(28px + env(safe-area-inset-bottom));text-align:center}
+.logo{width:96px;height:96px;border-radius:24px;box-shadow:0 10px 30px #000a;margin:0 auto 14px;display:block}
+h1{font-size:30px;margin:0 0 6px;letter-spacing:.3px}
+p{margin:6px 0;line-height:1.45;color:#ffe1d2}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:20px 0 10px;padding:18px;border:0;border-radius:18px;font:700 20px system-ui;color:#fff;background:linear-gradient(135deg,#d9562f,#b3341c);box-shadow:0 8px 24px #b3341c88;cursor:pointer;text-decoration:none}
+.big[disabled]{opacity:.6}
+.alt{display:inline-block;margin-top:6px;color:#ffd07a;font-weight:600}
+.steps{text-align:left;background:#ffffff14;border:1px solid #ffffff26;border-radius:16px;padding:14px 16px;margin-top:14px}
+.steps ol{margin:6px 0 0;padding-left:22px}.steps li{margin:8px 0;line-height:1.4}
+.k{display:inline-block;padding:1px 8px;border-radius:8px;background:#ffffff22;font-weight:700}
+.ok{font-size:15px;color:#bff0c4}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<img class="logo" src="../icons/icon-192.png" alt="" width="96" height="96">
+<h1>Asado Planner</h1>
+<p>Cantidades justas y lo que te va a salir el asado, con precios de Montevideo. Gratis, sin cuenta y funciona sin internet.</p>
+
+<button class="big" id="inst" type="button">📲 Instalar en el celular</button>
+<p class="ok" id="done" hidden>✅ ¡Listo! Ya la tenés en tu pantalla de inicio.</p>
+<a class="big" id="open" href="../" hidden>🔥 Abrir Asado Planner</a>
+
+<div class="steps" id="ios" hidden><b>En iPhone (Safari):</b><ol>
+<li>Tocá el botón <span class="k">Compartir</span> (el cuadrado con la flecha hacia arriba, abajo en el centro).</li>
+<li>Bajá y tocá <span class="k">Agregar a pantalla de inicio</span>.</li>
+<li>Tocá <span class="k">Agregar</span>. Listo, aparece el ícono del asado.</li></ol>
+<p style="font-size:13px">Si abriste el link desde WhatsApp o Instagram, primero tocá ••• y elegí “Abrir en Safari”.</p></div>
+
+<div class="steps" id="andr" hidden><b>Si no apareció la ventana para instalar:</b><ol>
+<li>Abrí este link en <b>Chrome</b> (si estás en WhatsApp, tocá ⋮ → “Abrir en Chrome”).</li>
+<li>Tocá el menú <span class="k">⋮</span> arriba a la derecha.</li>
+<li>Elegí <span class="k">Instalar app</span> o <span class="k">Agregar a la pantalla principal</span>.</li></ol></div>
+
+<a class="alt" href="../">Usarla sin instalar →</a>
+</main>
+<script>
+const $=id=>document.getElementById(id),ua=navigator.userAgent,
+ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
+standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+let ev=null;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
+function installed(){$('inst').hidden=true;$('ios').hidden=true;$('andr').hidden=true;$('done').hidden=false;$('open').hidden=false}
+if(standalone)installed();
+else if(ios){$('inst').textContent='📲 Cómo instalarla en iPhone';$('inst').onclick=()=>{$('ios').hidden=false;$('ios').scrollIntoView({behavior:'smooth'})}}
+else{
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('andr').hidden=true});
+ addEventListener('appinstalled',installed);
+ $('inst').onclick=async()=>{
+  if(ev){ev.prompt();const r=await ev.userChoice;ev=null;if(r.outcome==='accepted')installed();}
+  else{$('andr').hidden=false;$('andr').scrollIntoView({behavior:'smooth'})}
+ };
+ setTimeout(()=>{if(!ev&&!standalone)$('andr').hidden=false},4000);
+}
+</script>
+</body>
+</html>
