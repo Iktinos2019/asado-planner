@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es-UY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Equipos de la maqueta del tambo</title>
+<link rel="icon" href="../icons/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="equipos.css">
+</head>
+<body>
+<main>
+<h1>Equipos de la maqueta del tambo</h1>
+<p class="sub">Una página por equipo: para qué sirve, qué se hace con él en la clase y sus datos técnicos con fuente.</p>
+<p>La red se separa en tres VLAN: video, acceso, y gestión e IA. Los números de VLAN y los modelos concretos son una propuesta a confirmar con el inventario del hardware.</p>
+<div class="grid">
+<a class="card" href="router/"><span class="tag">Borde de la red</span><b>Router con firewall</b><span class="r">Separa la red del tambo de internet.</span></a>
+<a class="card" href="switch-poe/"><span class="tag">Centro de la red</span><b>Switch administrable con PoE</b><span class="r">Conecta todos los equipos y alimenta cámaras y lectores por el mismo cable de red.</span></a>
+<a class="card" href="camaras-ip/"><span class="tag">VLAN 10 · Video</span><b>Cámaras IP con ONVIF</b><span class="r">Toman el video y avisan cuando detectan movimiento.</span></a>
+<a class="card" href="grabador/"><span class="tag">VLAN 10 · Video</span><b>Grabador NVR o PC con Frigate</b><span class="r">Graba el video de las cámaras y permite buscar eventos.</span></a>
+<a class="card" href="control-acceso/"><span class="tag">VLAN 20 · Acceso</span><b>Control de acceso</b><span class="r">La controladora decide quién pasa.</span></a>
+<a class="card" href="ia-local/"><span class="tag">VLAN 30 · Gestión e IA</span><b>PC con IA local (Ollama)</b><span class="r">Corre un modelo de lenguaje con visión en la propia PC.</span></a>
+<a class="card" href="ia-de-pago/"><span class="tag">En la nube</span><b>Servicio de IA de pago</b><span class="r">Hace el mismo análisis de imagen en los servidores del proveedor.</span></a>
+</div>
+<footer>Material de la clase práctica de seguridad electrónica en un tambo. Datos técnicos verificados el 08/12/2026 en las fuentes citadas.</footer>
+</main>
+</body>
+</html>

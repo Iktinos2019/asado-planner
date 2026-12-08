@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es-UY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Control de acceso · Equipos del tambo</title>
+<link rel="icon" href="../../icons/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../equipos.css">
+</head>
+<body>
+<main>
+<nav><a href="../">← Todos los equipos</a></nav>
+<span class="tag">VLAN 20 · Acceso</span>
+<h1>Control de acceso</h1>
+<p>La controladora decide quién pasa. Recibe la credencial del lector, abre la cerradura y guarda el registro de cada intento.</p>
+<h2>Qué se hace en la clase</h2>
+<ul><li>Dar de alta una tarjeta y probar una apertura válida y una rechazada.</li><li>Comparar el cableado de Wiegand con el de OSDP.</li></ul>
+<h2>Datos técnicos verificados</h2>
+<ul><li>OSDP es la norma IEC 60839-11-5:2020 para comunicar la controladora con lectores y otros periféricos.</li><li>Lo mantiene la Security Industry Association (SIA); la versión 2.2.2 es de octubre de 2024.</li><li>Usa 2 hilos en lugar de 12 o más, admite varios equipos en la misma línea y supervisa el cableado.</li><li>El canal seguro de OSDP cifra con AES-128 y, a diferencia de Wiegand, la comunicación es en los dos sentidos.</li></ul>
+<h2>Pendiente</h2>
+<div class="pend"><ul><li>Modelo de controladora, lector y cerradura de la maqueta.</li></ul></div>
+<h2>Fuentes</h2>
+<ul class="src"><li><a href="https://www.securityindustry.org/industry-standards/open-supervised-device-protocol/">SIA, Open Supervised Device Protocol</a></li></ul>
+
+<footer>Material de la clase práctica de seguridad electrónica en un tambo. Datos técnicos verificados el 08/12/2026 en las fuentes citadas.</footer>
+</main>
+</body>
+</html>
